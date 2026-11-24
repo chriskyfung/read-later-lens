@@ -316,6 +316,31 @@ describe('createBookmarkCard', () => {
     const card = createBookmarkCard(bookmarks[0]);
     expect(card.innerHTML).toContain('web');
   });
+
+  it('does not throw when linkage or delete buttons are missing', () => {
+    // The markup may omit .open-linkage-btn or [data-delete-bookmark]; the
+    // guarded querySelector must not throw in that case.
+    const origCreateElement = document.createElement;
+    document.createElement = () => {
+      const el = origCreateElement();
+      const origQuerySelector = el.querySelector.bind(el);
+      el.querySelector = (sel) => {
+        if (sel === '.open-linkage-btn' || sel === '[data-delete-bookmark]') return null;
+        return origQuerySelector(sel);
+      };
+      return el;
+    };
+    try {
+      setBookmarks([{ id: '1', title: 'Missing buttons', url: 'https://example.com' }]);
+      expect(() => createBookmarkCard(bookmarks[0])).not.toThrow();
+      const card = createBookmarkCard(bookmarks[0]);
+      expect(card).toBeDefined();
+      // No linkage listener is wired when the button is absent.
+      expect(openLinkageForBookmark).not.toHaveBeenCalled();
+    } finally {
+      document.createElement = origCreateElement;
+    }
+  });
 });
 
 describe('card click opens the reader', () => {
