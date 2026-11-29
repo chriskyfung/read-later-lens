@@ -21,9 +21,16 @@ import {
   resetGraphZoom,
   focusLinkageNode,
   linkageGraph,
+  openLinkageForBookmark,
 } from '@/features/linkage';
 import { setBookmarks } from '@/core/state';
-import { BM, createCanvas, resetModuleState, nodesByLabel } from './helpers/linkage.js';
+import {
+  BM,
+  createCanvas,
+  createTabShell,
+  resetModuleState,
+  nodesByLabel,
+} from './helpers/linkage.js';
 
 afterEach(() => {
   resetModuleState();
@@ -37,6 +44,45 @@ describe('zoom helpers', () => {
 
   it('resetGraphZoom without a container does not throw', () => {
     expect(() => resetGraphZoom()).not.toThrow();
+  });
+});
+
+describe('tooltip guard', () => {
+  it('hovering a node does not throw when tooltip markup is absent', () => {
+    // createCanvas() mounts #d3GraphCanvas but no #graphTooltip, so
+    // gatherTooltipRefs() returns all-null refs. Hovering must bail early
+    // instead of throwing on a null element.
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'alpha beta gamma'), BM(2, 'alpha beta gamma')]);
+    renderConceptLinkageGraph();
+
+    const circle = canvas.querySelector('circle');
+    expect(circle).not.toBeNull();
+    // d3 attaches the mouseover/mouseout listeners to the node <g> (the
+    // circle's parent), so dispatch there with bubbling enabled.
+    const group = circle.parentElement;
+    expect(group).not.toBeNull();
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })),
+    ).not.toThrow();
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true })),
+    ).not.toThrow();
+  });
+});
+
+describe('openLinkageForBookmark toast', () => {
+  it('shows a panel-not-loaded toast when the canvas is not mounted', () => {
+    // createTabShell() mounts the tab bar, panels and toast, but NOT
+    // #d3GraphCanvas. openLinkageForBookmark must distinguish "no panel" from
+    // "bookmark not in graph".
+    createTabShell();
+    const ok = openLinkageForBookmark('1');
+
+    expect(ok).toBe(false);
+    const msg = document.getElementById('toastMsg').innerText;
+    expect(msg).toContain('關聯圖面板未載入');
+    expect(msg).not.toContain('不在目前的關聯圖中');
   });
 });
 
