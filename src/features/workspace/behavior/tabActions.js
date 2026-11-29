@@ -3,11 +3,22 @@
  * its heavy panel content.
  */
 import { activateTab } from '@/behavior/tabs.js';
+import { activeTab } from '@/core/state';
 import { renderWordCloud } from '@/features/wordcloud';
 import { renderDomainChart } from '@/features/domains';
-import { renderConceptLinkageGraph, linkageGraph } from '@/features/linkage';
+import { renderConceptLinkageGraph, linkageGraph, resize } from '@/features/linkage';
 
 let previousTab = null;
+
+/**
+ * Re-measure the linkage canvas when the window is resized, but only while
+ * the linkage tab is active. No-op on other tabs.
+ */
+if (typeof window === 'object' && typeof window.addEventListener === 'function') {
+  window.addEventListener('resize', () => {
+    if (activeTab === 'linkage') resize();
+  });
+}
 
 /**
  * Activate a tab and lazily render heavy panel content.
