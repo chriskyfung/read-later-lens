@@ -26,7 +26,7 @@ const COLLIDE_PER_DEGREE = 6;
 /** Minimum rendered link stroke width (cosine 0). */
 export const LINK_STROKE_MIN = 1;
 /** Maximum rendered link stroke width (cosine 1). Adjust once to re-scale all links. */
-export const LINK_STROKE_MAX = 4;
+export const LINK_STROKE_MAX = 8;
 /** Span between min and max stroke width, i.e. the similarity-to-width scale factor. */
 export const LINK_STROKE_RANGE = LINK_STROKE_MAX - LINK_STROKE_MIN;
 
