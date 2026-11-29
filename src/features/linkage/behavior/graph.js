@@ -281,7 +281,7 @@ export class LinkageGraph {
     wireSimulationHandlers(simulation, {
       getNodes: () => this.#state.nodeSelection,
       getLinks: () => linkRef.current,
-      ...focusSimulationHooks(),
+      ...focusSimulationHooks(false, this.#state),
     });
 
     return false;
