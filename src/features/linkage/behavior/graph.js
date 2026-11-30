@@ -28,6 +28,7 @@ import {
   wireSimulationHandlers,
 } from './simulation.js';
 import { prepareFocusedTopology, resolveFocusTarget, unpinNode, pinNodeAt } from './topology.js';
+import { computeFitTransform } from './fit.js';
 import {
   createGraphState,
   cancelPendingTopology,
@@ -311,33 +312,9 @@ export class LinkageGraph {
     if (!svg || !zoom || !nodes || nodes.length === 0) return;
 
     const [kMin, kMax] = zoom.scaleExtent();
-
-    let minX = Infinity,
-      maxX = -Infinity;
-    let minY = Infinity,
-      maxY = -Infinity;
-    for (const d of nodes) {
-      if (d.x == null || d.y == null) continue;
-      if (d.x < minX) minX = d.x;
-      if (d.x > maxX) maxX = d.x;
-      if (d.y < minY) minY = d.y;
-      if (d.y > maxY) maxY = d.y;
-    }
-    if (!isFinite(minX) || !isFinite(maxX)) return;
-
-    const padding = 40; // CSS px, keeps nodes clear of the viewport edge
-    const contentW = maxX - minX;
-    const contentH = maxY - minY;
-    const scaleX = contentW > 0 ? (width - 2 * padding) / contentW : Infinity;
-    const scaleY = contentH > 0 ? (height - 2 * padding) / contentH : Infinity;
-    let k = Math.min(scaleX, scaleY);
-    if (!isFinite(k)) k = 1; // single node or zero-size content
-    k = Math.min(Math.max(k, kMin), kMax);
-
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
-    const t = d3.zoomIdentity.translate(width / 2 - k * cx, height / 2 - k * cy).scale(k);
-    svg.call(zoom.transform, t);
+    const t = computeFitTransform(nodes, width, height, { kMin, kMax });
+    if (!t) return;
+    svg.call(zoom.transform, d3.zoomIdentity.translate(t.x, t.y).scale(t.k));
   }
 
   /**
