@@ -32,7 +32,7 @@ export function resetZoom() {
 }
 
 /** Fit every node of the concept-linkage graph into the viewport. */
-export function fitAllNodesGraph() {
+export function fitGraph() {
   fitAllNodes();
 }
 
