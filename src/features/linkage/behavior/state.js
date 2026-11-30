@@ -16,9 +16,9 @@
  * the toggle resets to 'tf' on reload.
  *
  * State is created by `createGraphState()` so the `LinkageGraph` class can
- * own its own instance instead of reaching into a module-global singleton.
- * The `graphState` export below is the default module instance used by the
- * legacy render path; new code should use the class instance's state.
+ * own its own instance instead of reaching into shared module-global state.
+ * Each helper receives state explicitly, so there is exactly one source of
+ * truth: the `LinkageGraph` instance's `#state`.
  */
 
 /**
@@ -61,9 +61,6 @@ export function createGraphState() {
   };
 }
 
-/** Default module instance used by the legacy render path. */
-export const graphState = createGraphState();
-
 /** Resting width/height used when the canvas reports zero (jsdom, or a hidden panel). */
 export const FALLBACK_WIDTH = 800;
 /** Resting height, paired with FALLBACK_WIDTH. */
@@ -81,9 +78,9 @@ export function resolveCanvasSize(container) {
  * Drop every reference a render owned, so an early return (no container, or an
  * empty library) cannot leave a stale selection behind for the focus API.
  * The generation is NOT reset here — see nextRenderGeneration.
- * @param {GraphState} [state] defaults to the module `graphState`
+ * @param {GraphState} state
  */
-export function clearRenderState(state = graphState) {
+export function clearRenderState(state) {
   state.simulation = null;
   state.svg = null;
   state.zoom = null;
@@ -92,9 +89,9 @@ export function clearRenderState(state = graphState) {
 }
 
 /** Cancel a deferred topology build, if one is outstanding.
- * @param {GraphState} [state] defaults to the module `graphState`
+ * @param {GraphState} state
  */
-export function cancelPendingTopology(state = graphState) {
+export function cancelPendingTopology(state) {
   if (state.pendingTopologyTimer == null) return;
   state.pendingTopologyTimer.cancel();
   state.pendingTopologyTimer = null;
@@ -102,17 +99,17 @@ export function cancelPendingTopology(state = graphState) {
 
 /** True when this render is still the latest one, so its deferred work is wanted.
  * @param {number} generation
- * @param {GraphState} [state] defaults to the module `graphState`
+ * @param {GraphState} state
  */
-export function isCurrentGeneration(generation, state = graphState) {
+export function isCurrentGeneration(generation, state) {
   return generation === state.renderGeneration;
 }
 
 /** Bump and return the generation for a new render, superseding any earlier one.
- * @param {GraphState} [state] defaults to the module `graphState`
+ * @param {GraphState} state
  * @returns {number}
  */
-export function nextRenderGeneration(state = graphState) {
+export function nextRenderGeneration(state) {
   state.renderGeneration += 1;
   return state.renderGeneration;
 }

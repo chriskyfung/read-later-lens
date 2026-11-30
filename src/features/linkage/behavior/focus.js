@@ -12,7 +12,6 @@
  */
 
 import * as d3 from 'd3';
-import { graphState } from './state.js';
 import { unpinNode } from './topology.js';
 
 /** Zoom factor applied when focusing a node. Shared by both camera paths. */
@@ -49,16 +48,16 @@ export function focusCameraTransform(node, width, height) {
 }
 
 /** Look up the node currently being focused, or null when nothing is rendered.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-function focusedNode(state = graphState) {
+function focusedNode(state) {
   return state.nodes ? state.nodes.find((d) => d.id === state.focusedNodeId) : null;
 }
 
 /** True when a camera can be moved at all.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-function cameraReady(state = graphState) {
+function cameraReady(state) {
   return state.svg != null && state.zoom != null;
 }
 
@@ -66,9 +65,9 @@ function cameraReady(state = graphState) {
  * Place the camera on the focused node with NO transition — used when the
  * node is already pinned (i.e. by the render that requested the focus), where
  * a first paint that is already centred is the whole point.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-export function setFocusCamera(state = graphState) {
+export function setFocusCamera(state) {
   const node = focusedNode(state);
   if (!node || !cameraReady(state)) return;
   state.svg.call(state.zoom.transform, focusCameraTransform(node, state.width, state.height));
@@ -79,9 +78,9 @@ export function setFocusCamera(state = graphState) {
  * the user always sees exactly which node is highlighted. Idempotent — repeated
  * calls mid-animation are ignored; the centering is re-applied when the
  * simulation settles (the 'end' event).
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-export function centerFocusedNode(state = graphState) {
+export function centerFocusedNode(state) {
   if (state.focusedNodeId == null || state.pendingFocusCenter === false) return;
   const node = focusedNode(state);
   if (!node || !cameraReady(state)) {
@@ -99,9 +98,9 @@ export function centerFocusedNode(state = graphState) {
  * Apply the current node emphasis to the rendered selection: the focused
  * bookmark's circle gains an indigo ring (stroke-width 4) and every other node
  * dims to 40% opacity. No-op when nothing is focused.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-export function applyFocusStyles(state = graphState) {
+export function applyFocusStyles(state) {
   if (state.nodeSelection == null || state.focusedNodeId == null) return;
   state.nodeSelection.attr('opacity', (d) => (d.id === state.focusedNodeId ? 1 : DIMMED_OPACITY));
   state.nodeSelection
@@ -113,9 +112,9 @@ export function applyFocusStyles(state = graphState) {
 }
 
 /** Remove any emphasis, restoring every node to its default appearance.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-export function clearFocusStyles(state = graphState) {
+export function clearFocusStyles(state) {
   if (state.nodeSelection == null) return;
   state.nodeSelection.attr('opacity', 1);
   state.nodeSelection
@@ -132,9 +131,9 @@ export function clearFocusStyles(state = graphState) {
  * reset cannot leave a node frozen in place with nothing highlighted. A
  * no-op when nothing is rendered — which is the render-start case, where
  * clearRenderState has already dropped `nodes`.
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  */
-export function resetFocus(state = graphState) {
+export function resetFocus(state) {
   clearFocusStyles(state);
   if (state.focusedNodeId != null && state.nodes) {
     unpinNode(state.nodes.find((d) => d.id === state.focusedNodeId));
@@ -151,9 +150,11 @@ export function resetFocus(state = graphState) {
  * so the others settle around it). Arming on every tick would re-centre
  * mid-animation, so only `onSettled` sets the flag.
  *
+ * @param {boolean} preserveZoom
+ * @param {import('./state.js').GraphState} state
  * @returns {{ onTick: () => void, onSettled: () => void }}
  */
-export function focusSimulationHooks(preserveZoom = false, state = graphState) {
+export function focusSimulationHooks(preserveZoom, state) {
   return {
     onTick: () => {
       // When zoom is being preserved (e.g. after a deletion-driven re-render),

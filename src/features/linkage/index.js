@@ -39,7 +39,6 @@ export {
   createLinkSelection,
   refreshNodeRadii,
   wireSimulationHandlers,
-  graphState,
   FALLBACK_WIDTH,
   FALLBACK_HEIGHT,
   resolveCanvasSize,
