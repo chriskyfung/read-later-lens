@@ -13,9 +13,8 @@ import { createDefaultSettings } from './settings.js';
  * selections, so they are stored here too.
  *
  * `weighting` is the graph's scoring mode ('tf' | 'tfidf'), set by the panel
- * checkbox. Session-scoped like everything else in this file: this app has
- * no UI-preference persistence layer (IndexedDB holds bookmarks only), so
- * the toggle resets to 'tf' on reload.
+ * checkbox and now persisted as part of the linkage settings in localStorage
+ * (see settingsStorage.js), so it survives reloads.
  *
  * State is created by `createGraphState()` so the `LinkageGraph` class can
  * own its own instance instead of reaching into shared module-global state.

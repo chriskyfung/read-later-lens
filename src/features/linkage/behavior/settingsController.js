@@ -46,12 +46,17 @@ export function populateSettingsForm(form, settings) {
     }
     if (valueSpan) valueSpan.textContent = String(settings[field.key]);
   }
-  // Live-update the value label as the user drags a range input.
+  // Live-update the value label as the user drags a range input or toggles
+  // the weighting checkbox.
   form.addEventListener('input', (event) => {
     const target = event.target;
     if (!target.id || !target.id.startsWith('setting-')) return;
+    let spanValue = target.value;
+    if (target.type === 'checkbox') {
+      spanValue = target.checked ? 'TF-IDF' : 'TF';
+    }
     const span = form.querySelector(`#${target.id}-value`);
-    if (span) span.textContent = target.value;
+    if (span) span.textContent = spanValue;
   });
 }
 
