@@ -327,6 +327,16 @@ describe('settings-driven render', () => {
     expect(canvas.querySelectorAll('circle')).toHaveLength(10);
   });
 
+  it('renders up to maxNodes when set above the analytics default', () => {
+    const canvas = createCanvas();
+    const bookmarks = Array.from({ length: 80 }, (_, i) => BM(100 + i, `distinct title ${i}`));
+    setBookmarks(bookmarks);
+    // Without passing limit, buildLinkageGraph re-slices to LINKAGE_LIMIT (50).
+    setLinkageSettings({ maxNodes: 80 });
+    renderConceptLinkageGraph();
+    expect(canvas.querySelectorAll('circle')).toHaveLength(80);
+  });
+
   it('truncates node labels to nodeLabelChars', () => {
     const canvas = createCanvas();
     setBookmarks([BM(1, 'abcdefghijklmnopqrstuvwxyz')]);

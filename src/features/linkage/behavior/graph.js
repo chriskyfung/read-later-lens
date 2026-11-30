@@ -219,6 +219,7 @@ export class LinkageGraph {
       const { nodes: freshNodes, links } = buildLinkageGraph(filtered, {
         weighting: this.#state.weighting,
         threshold: settings.linkThreshold,
+        limit: settings.maxNodes,
       });
 
       prepareFocusedTopology(freshNodes, focusNode, width, height);
@@ -290,6 +291,7 @@ export class LinkageGraph {
     const built = buildLinkageGraph(filtered, {
       weighting: this.#state.weighting,
       threshold: settings.linkThreshold,
+      limit: settings.maxNodes,
     });
     nodesList = built.nodes;
     const links = built.links;
