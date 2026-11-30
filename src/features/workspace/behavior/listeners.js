@@ -10,8 +10,17 @@ import { renderBookmarkCards, updateBatchActionBar } from '@/features/bookmarks'
 import { WORKSPACE_IDS } from '../components/constants.js';
 import { getDeps } from './deps.js';
 import { switchTab } from './tabActions.js';
-import { zoomIn, zoomOut, resetZoom, fitGraph, applyWeighting } from './graphActions.js';
+import {
+  zoomIn,
+  zoomOut,
+  resetZoom,
+  fitGraph,
+  applyWeighting,
+  applyLinkageSettings,
+  linkageGraph,
+} from './graphActions.js';
 import { confirmDeleteBookmark, confirmDeleteSelectedBookmarks } from './actions.js';
+import { initLinkageSettingsController } from '@/features/linkage/behavior/settingsController.js';
 
 /**
  * Attach the workspace listeners (sort, tabs, select-all, batch, zoom).
@@ -71,5 +80,11 @@ export function registerWorkspaceListeners() {
   // TF ⇄ TF-IDF toggle — re-renders the graph with the new scoring mode.
   document.getElementById('weightingTfidfToggle')?.addEventListener('change', (e) => {
     applyWeighting(e.target.checked);
+  });
+
+  // Linkage settings popover — opens from the linkage toolbar settings button.
+  initLinkageSettingsController({
+    getSettings: () => linkageGraph.settings,
+    onApply: applyLinkageSettings,
   });
 }

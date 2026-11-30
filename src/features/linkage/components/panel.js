@@ -34,6 +34,10 @@ export function panelLinkageHtml() {
                 <input type="checkbox" id="weightingTfidfToggle" class="accent-indigo-500">
                 TF-IDF 權重
               </label>
+              <button id="linkageSettingsBtn"
+                class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="關聯圖設定">
+                <i class="size-4" data-lucide="sliders-horizontal"></i>
+              </button>
             </div>
           </div>
           <div id="d3GraphCanvas"
