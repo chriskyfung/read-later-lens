@@ -38,6 +38,7 @@ vi.mock('@/features/domains', () => ({ renderDomainChart: vi.fn() }));
 vi.mock('@/features/linkage', () => ({
   renderConceptLinkageGraph: vi.fn(),
   zoomGraphBy: vi.fn(),
+  fitAllNodes: vi.fn(),
   resetGraphZoom: vi.fn(),
   resize: vi.fn(),
   linkageGraph: { dispose: vi.fn() },

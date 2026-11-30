@@ -48,6 +48,11 @@ export function resetGraphZoom() {
   linkageGraph.resetZoom();
 }
 
+/** Fit every rendered node into the viewport. */
+export function fitAllNodes() {
+  linkageGraph.fitAllNodes();
+}
+
 /**
  * Highlight and center a rendered node by bookmark id.
  * @param {string} id

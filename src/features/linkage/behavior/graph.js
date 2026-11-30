@@ -305,6 +305,41 @@ export class LinkageGraph {
     if (svg && zoom) svg.transition().call(zoom.scaleBy, factor);
   }
 
+  /** Fit every rendered node into the viewport (toolbar "show all" button). */
+  fitAllNodes() {
+    const { svg, zoom, nodes, width, height } = this.#state;
+    if (!svg || !zoom || !nodes || nodes.length === 0) return;
+
+    const [kMin, kMax] = zoom.scaleExtent();
+
+    let minX = Infinity,
+      maxX = -Infinity;
+    let minY = Infinity,
+      maxY = -Infinity;
+    for (const d of nodes) {
+      if (d.x == null || d.y == null) continue;
+      if (d.x < minX) minX = d.x;
+      if (d.x > maxX) maxX = d.x;
+      if (d.y < minY) minY = d.y;
+      if (d.y > maxY) maxY = d.y;
+    }
+    if (!isFinite(minX) || !isFinite(maxX)) return;
+
+    const padding = 40; // CSS px, keeps nodes clear of the viewport edge
+    const contentW = maxX - minX;
+    const contentH = maxY - minY;
+    const scaleX = contentW > 0 ? (width - 2 * padding) / contentW : Infinity;
+    const scaleY = contentH > 0 ? (height - 2 * padding) / contentH : Infinity;
+    let k = Math.min(scaleX, scaleY);
+    if (!isFinite(k)) k = 1; // single node or zero-size content
+    k = Math.min(Math.max(k, kMin), kMax);
+
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const t = d3.zoomIdentity.translate(width / 2 - k * cx, height / 2 - k * cy).scale(k);
+    svg.call(zoom.transform, t);
+  }
+
   /**
    * Reset the graph view to the identity transform and re-render.
    */
