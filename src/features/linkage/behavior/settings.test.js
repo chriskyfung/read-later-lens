@@ -76,7 +76,7 @@ describe('SETTINGS_FIELDS', () => {
 
   it('ranges match clamp bounds', () => {
     const byKey = Object.fromEntries(SETTINGS_FIELDS.map((f) => [f.key, f]));
-    expect(byKey.maxNodes.max).toBe(1000);
+    expect(byKey.maxNodes.max).toBe(500);
     expect(byKey.maxLinkStroke.max).toBe(16);
     expect(byKey.nodeLabelChars.min).toBe(10);
     expect(byKey.nodeLabelChars.max).toBe(100);
@@ -102,11 +102,11 @@ describe('clampSettings', () => {
     expect(out.another).toBeUndefined();
   });
 
-  it('clamps maxNodes to [1, 1000]', () => {
+  it('clamps maxNodes to [1, 500]', () => {
     expect(clampSettings({ maxNodes: 0 }).maxNodes).toBe(1);
     expect(clampSettings({ maxNodes: 1 }).maxNodes).toBe(1);
-    expect(clampSettings({ maxNodes: 1000 }).maxNodes).toBe(1000);
-    expect(clampSettings({ maxNodes: 1001 }).maxNodes).toBe(1000);
+    expect(clampSettings({ maxNodes: 500 }).maxNodes).toBe(500);
+    expect(clampSettings({ maxNodes: 501 }).maxNodes).toBe(500);
     expect(clampSettings({ maxNodes: -5 }).maxNodes).toBe(1);
   });
   describe('localStorage persistence', () => {
@@ -130,7 +130,7 @@ describe('clampSettings', () => {
         JSON.stringify({ maxNodes: 9999, maxLinkStroke: 99 }),
       );
       const loaded = loadSettings();
-      expect(loaded.maxNodes).toBe(1000);
+      expect(loaded.maxNodes).toBe(500);
       expect(loaded.maxLinkStroke).toBe(16);
     });
 

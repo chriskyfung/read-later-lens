@@ -17,7 +17,7 @@ import { LINK_STROKE_MAX } from './simulation.js';
 import { NODE_RADIUS_MIN } from './nodes.js';
 
 /** Upper cap for maxNodes — keeps the O(n^2) link pass bounded. */
-const MAX_NODES_CAP = 1000;
+const MAX_NODES_CAP = 500;
 /** Max link stroke width ceiling: twice the smallest node radius. */
 const MAX_LINK_STROKE_CAP = NODE_RADIUS_MIN * 2; // 16
 /** Max label characters before ellipsis. */

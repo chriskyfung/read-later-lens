@@ -30,7 +30,7 @@ describe('linkageSettingsFormHtml', () => {
   it('renders range inputs with min/max/step and current value', () => {
     const html = linkageSettingsFormHtml(settings);
     expect(html).toContain('id="setting-maxNodes"');
-    expect(html).toContain('min="1" max="1000" step="1"');
+    expect(html).toContain('min="1" max="500" step="1"');
     expect(html).toContain('value="250"');
     expect(html).toContain('id="setting-maxLinkStroke"');
     expect(html).toContain('min="1" max="16" step="1"');
