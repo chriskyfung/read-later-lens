@@ -3,7 +3,7 @@
  *
  * The `LinkageGraph` class is the single owner of the graph's mutable state
  * (D3 selections, simulation, focus, camera, generation, topology timer).
- * Instead of every behavior module reaching into a module-global `graphState`,
+ * Instead of every behavior module reaching into shared module-global state,
  * each instance holds its own `#state`, and helpers receive it explicitly.
  *
  * This makes the view composable, re-entrancy-safe, and disposable: call

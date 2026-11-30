@@ -16,7 +16,6 @@ import * as d3 from 'd3';
 import { openReaderModal } from '@/features/reader';
 
 import { linkageTooltipTagsHtml } from '../components/graph.js';
-import { graphState } from './state.js';
 import { nodeLabelOffsetX, nodeRadius, truncateNodeLabel } from './nodes.js';
 import { linkStrokeWidth } from './simulation.js';
 
@@ -33,7 +32,7 @@ import { linkStrokeWidth } from './simulation.js';
  * Returns a handle whose `cancel()` stops both stages: it drops the pending
  * rAF (when one is still outstanding) and clears the inner timeout, and a
  * `cancelled` flag guards the window between the two so a late-firing rAF
- * cannot arm the timeout after a cancel. `graphState.pendingTopologyTimer`
+ * cannot arm the timeout after a cancel. `state.pendingTopologyTimer`
  * stores this handle, which is what makes `cancelPendingTopology()` real
  * rather than a no-op (the previous version returned `undefined`, so the
  * caller's `clearTimeout(undefined)` never cleared anything).
@@ -96,12 +95,12 @@ export function gatherTooltipRefs() {
  *
  * @param {number} width
  * @param {number} height
- * @param {import('./state.js').GraphState} [state] defaults to the module `graphState`
+ * @param {import('./state.js').GraphState} state
  * @returns {{ svg: import('d3').Selection, g: import('d3').Selection,
  *   zoom: import('d3').ZoomBehavior, linkWrapper: import('d3').Selection,
  *   nodeWrapper: import('d3').Selection }}
  */
-export function createScene(width, height, state = graphState) {
+export function createScene(width, height, state) {
   const svg = d3
     .select('#d3GraphCanvas')
     .append('svg')

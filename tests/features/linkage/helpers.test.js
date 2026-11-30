@@ -16,7 +16,7 @@ import {
   truncateNodeLabel,
   NODE_RADIUS_MIN,
   afterPaint,
-  graphState,
+  linkageGraph,
   cancelPendingTopology,
   linkStrokeWidth,
   resolveFocusTarget,
@@ -302,12 +302,12 @@ describe('afterPaint cancellation', () => {
 
   it('cancelPendingTopology clears the handle the view stores from afterPaint', () => {
     const fn = vi.fn();
-    graphState.pendingTopologyTimer = afterPaint(fn);
+    linkageGraph.state.pendingTopologyTimer = afterPaint(fn);
 
-    cancelPendingTopology();
+    cancelPendingTopology(linkageGraph.state);
     vi.runAllTimers();
 
     expect(fn).not.toHaveBeenCalled();
-    expect(graphState.pendingTopologyTimer).toBeNull();
+    expect(linkageGraph.state.pendingTopologyTimer).toBeNull();
   });
 });

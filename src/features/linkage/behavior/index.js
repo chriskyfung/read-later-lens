@@ -36,7 +36,6 @@ export {
   wireSimulationHandlers,
 } from './simulation.js';
 export {
-  graphState,
   FALLBACK_WIDTH,
   FALLBACK_HEIGHT,
   resolveCanvasSize,
