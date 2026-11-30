@@ -37,6 +37,7 @@ describe('mountModals — overlay markup parity', () => {
       'importModal',
       'duplicateModal',
       'toastNotification',
+      'rllPopover',
     ];
     const positions = order.map((id) => html.indexOf(`id="${id}"`));
     expect(positions.every((p) => p >= 0)).toBe(true);
@@ -147,6 +148,18 @@ describe('mountModals — overlay markup parity', () => {
     expect(html).toContain('id="toastMsg"');
     expect(html).toContain('通知訊息');
     expect(html).toContain('translate-y-20 opacity-0');
+  });
+
+  it('keeps the reusable popover shell hidden and dialog-labelled', () => {
+    const html = allHtml();
+    expect(html).toContain('id="rllPopover"');
+    expect(html).toContain('id="rllPopoverBox"');
+    expect(html).toContain('id="rllPopoverContent"');
+    expect(html).toContain('id="rllPopoverTitle"');
+    expect(html).toContain('id="closeRllPopover"');
+    expect(html).toContain('role="dialog" aria-modal="false"');
+    const idx = html.indexOf('id="rllPopover"');
+    expect(html.slice(idx - 40, idx + 120)).toContain('class="hidden');
   });
 
   it('marks each dialog with role, aria-modal, tabindex and a labelled heading', () => {

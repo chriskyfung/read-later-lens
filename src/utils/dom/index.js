@@ -26,3 +26,5 @@ export { escapeHtml, safeUrl } from './escape.js';
 export { on } from './bind.js';
 
 export { showToast } from './toast.js';
+
+export { openPopover, closePopover, togglePopover, isPopoverOpen } from './popover.js';
