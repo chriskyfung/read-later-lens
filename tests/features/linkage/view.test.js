@@ -185,15 +185,17 @@ describe('fitAllNodes', () => {
     expect(t.k).toBeLessThanOrEqual(5);
 
     // Every node's rendered centre falls inside the viewport (with the 40px
-    // padding that fitAllNodes reserves at each edge).
+    // padding that fitAllNodes reserves at each edge). A 1px tolerance absorbs
+    // float rounding on nodes that land exactly on the padding boundary.
     const padding = 40;
+    const tol = 1;
     for (const d of nodes) {
       const rx = t.k * d.x + t.x;
       const ry = t.k * d.y + t.y;
-      expect(rx).toBeGreaterThanOrEqual(padding);
-      expect(rx).toBeLessThanOrEqual(width - padding);
-      expect(ry).toBeGreaterThanOrEqual(padding);
-      expect(ry).toBeLessThanOrEqual(height - padding);
+      expect(rx).toBeGreaterThanOrEqual(padding - tol);
+      expect(rx).toBeLessThanOrEqual(width - padding + tol);
+      expect(ry).toBeGreaterThanOrEqual(padding - tol);
+      expect(ry).toBeLessThanOrEqual(height - padding + tol);
     }
   });
 });
