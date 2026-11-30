@@ -311,6 +311,7 @@ describe('link stroke-width encoding', () => {
     expect(canvas.querySelectorAll('line')).toHaveLength(0);
   });
 });
+
 describe('settings-driven render', () => {
   beforeEach(() => {
     resetLinkageSettings();
