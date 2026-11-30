@@ -152,8 +152,16 @@ export function createScene(width, height, state) {
  * @returns {{ appendNodeGroups: (data: object[]) => any,
  *   decorateNodes: (node: any) => void }}
  */
-export function createNodeLayer({ nodeWrapper, colorScale, linkRef, simRef, tooltipRefs }) {
+export function createNodeLayer({
+  nodeWrapper,
+  colorScale,
+  linkRef,
+  simRef,
+  tooltipRefs,
+  settings,
+}) {
   const { tooltip, ttTitle, ttDomain, ttTags } = tooltipRefs;
+  const { maxLinkStroke, nodeLabelChars, showNodeLabels } = settings;
 
   function dragstarted(event, d) {
     // d3-drag reports `active` as the gesture count BEFORE incrementing, so it
@@ -196,14 +204,16 @@ export function createNodeLayer({ nodeWrapper, colorScale, linkRef, simRef, tool
       .attr('stroke-width', 2)
       .attr('class', 'cursor-pointer transition-all duration-200');
 
-    node
-      .append('text')
-      .text((d) => truncateNodeLabel(d.title))
-      .attr('x', (d) => nodeLabelOffsetX(d.degree))
-      .attr('y', 4)
-      .attr('fill', '#94a3b8')
-      .attr('font-size', '10px')
-      .attr('pointer-events', 'none');
+    if (showNodeLabels) {
+      node
+        .append('text')
+        .text((d) => truncateNodeLabel(d.title, nodeLabelChars))
+        .attr('x', (d) => nodeLabelOffsetX(d.degree))
+        .attr('y', 4)
+        .attr('fill', '#94a3b8')
+        .attr('font-size', '10px')
+        .attr('pointer-events', 'none');
+    }
 
     node
       .on('mouseover', (event, d) => {
@@ -234,7 +244,7 @@ export function createNodeLayer({ nodeWrapper, colorScale, linkRef, simRef, tool
         linkRef.current
           .style('stroke', '#334155')
           .style('stroke-opacity', 0.6)
-          .style('stroke-width', (l) => linkStrokeWidth(l.value));
+          .style('stroke-width', (l) => linkStrokeWidth(l.value, maxLinkStroke));
       })
       .on('click', (event, d) => {
         openReaderModal(d.id);

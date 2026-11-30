@@ -15,7 +15,7 @@
  */
 
 import * as d3 from 'd3';
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import {
   renderConceptLinkageGraph,
   zoomGraphBy,
@@ -23,6 +23,8 @@ import {
   focusLinkageNode,
   linkageGraph,
   openLinkageForBookmark,
+  setLinkageSettings,
+  resetLinkageSettings,
 } from '@/features/linkage';
 import { setBookmarks } from '@/core/state';
 import {
@@ -307,5 +309,68 @@ describe('link stroke-width encoding', () => {
     renderConceptLinkageGraph();
 
     expect(canvas.querySelectorAll('line')).toHaveLength(0);
+  });
+});
+describe('settings-driven render', () => {
+  beforeEach(() => {
+    resetLinkageSettings();
+  });
+
+  it('caps the node count at maxNodes', () => {
+    const canvas = createCanvas();
+    const bookmarks = Array.from({ length: 80 }, (_, i) => BM(100 + i, `distinct title ${i}`));
+    setBookmarks(bookmarks);
+    renderConceptLinkageGraph(); // default maxNodes = 50
+    expect(canvas.querySelectorAll('circle')).toHaveLength(50);
+
+    setLinkageSettings({ maxNodes: 10 });
+    expect(canvas.querySelectorAll('circle')).toHaveLength(10);
+  });
+
+  it('truncates node labels to nodeLabelChars', () => {
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'abcdefghijklmnopqrstuvwxyz')]);
+    renderConceptLinkageGraph();
+
+    expect(canvas.querySelector('text').textContent).toBe('abcdefghij...');
+
+    setLinkageSettings({ nodeLabelChars: 30 });
+    expect(canvas.querySelector('text').textContent).toBe('abcdefghijklmnopqrstuvwxyz');
+  });
+
+  it('hides node labels when showNodeLabels is false', () => {
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'some title')]);
+    renderConceptLinkageGraph();
+    expect(canvas.querySelector('text')).not.toBeNull();
+
+    setLinkageSettings({ showNodeLabels: false });
+    expect(canvas.querySelector('text')).toBeNull();
+  });
+
+  it('links only pairs above linkThreshold', () => {
+    const canvas = createCanvas();
+    // Share only 'alpha' → cosine 0.5. Default threshold 0.15 links them;
+    // threshold 0.5 (clamp max) excludes them because similarity is strictly
+    // greater than the threshold; threshold 0.01 re-links them.
+    setBookmarks([BM(1, 'alpha beta'), BM(2, 'alpha gamma')]);
+    renderConceptLinkageGraph();
+    expect(canvas.querySelectorAll('line')).toHaveLength(1);
+
+    setLinkageSettings({ linkThreshold: 0.5 });
+    expect(canvas.querySelectorAll('line')).toHaveLength(0);
+
+    setLinkageSettings({ linkThreshold: 0.01 });
+    expect(canvas.querySelectorAll('line')).toHaveLength(1);
+  });
+
+  it('renders identical docs at maxLinkStroke width', () => {
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'alpha beta gamma'), BM(2, 'alpha beta gamma')]);
+    renderConceptLinkageGraph();
+    expect(canvas.querySelector('line').getAttribute('stroke-width')).toBe('8');
+
+    setLinkageSettings({ maxLinkStroke: 4 });
+    expect(canvas.querySelector('line').getAttribute('stroke-width')).toBe('4');
   });
 });

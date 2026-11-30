@@ -1,3 +1,5 @@
+import { createDefaultSettings } from './settings.js';
+
 /**
  * @fileoverview Module-private state for the concept-linkage graph view.
  *
@@ -37,6 +39,8 @@
  *   B handle returned by `afterPaint` (see ./linkage/scene.js); `cancel()`
  *   stops both the rAF and the inner macrotask stage.
  * @property {'tf'|'tfidf'} weighting Link scoring mode (panel checkbox).
+ * @property {import('./settings.js').LinkageSettings} settings Live linkage
+ *   view settings (max nodes, stroke width, label chars, threshold, labels).
  */
 
 /**
@@ -58,6 +62,7 @@ export function createGraphState() {
     renderGeneration: 0,
     pendingTopologyTimer: null,
     weighting: 'tf',
+    settings: createDefaultSettings(),
   };
 }
 

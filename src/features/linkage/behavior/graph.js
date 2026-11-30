@@ -37,6 +37,8 @@ import {
   nextRenderGeneration,
   resolveCanvasSize,
 } from './state.js';
+import { clampSettings } from './settings.js';
+import { saveSettings, resetSettings as resetStoredSettings } from './settingsStorage.js';
 import {
   applyFocusStyles,
   centerFocusedNode,
@@ -46,9 +48,6 @@ import {
   setFocusCamera,
 } from './focus.js';
 import { afterPaint, createNodeLayer, createScene, gatherTooltipRefs } from './scene.js';
-
-/** Cap for the graph (top 50 filtered bookmarks), mirrored from analytics. */
-export const LINKAGE_LIMIT = 50;
 
 /**
  * The concept-linkage graph view. Owns its mutable state; all helpers receive
@@ -80,6 +79,42 @@ export class LinkageGraph {
   /** Current link scoring mode ('tf' | 'tfidf'). */
   get weighting() {
     return this.#state.weighting;
+  }
+
+  /** Live linkage view settings (max nodes, stroke width, label chars, threshold, labels). */
+  get settings() {
+    return this.#state.settings;
+  }
+
+  /**
+   * Partially update the linkage settings, persist them, and re-render.
+   * @param {object} partial Settings to merge (unknown keys are dropped).
+   * @param {{ rerender?: boolean }} [options]
+   * @returns {LinkageSettings} The clamped, persisted settings.
+   */
+  setSettings(partial, { rerender = true } = {}) {
+    const next = clampSettings({ ...this.#state.settings, ...partial });
+    this.#state.settings = next;
+    saveSettings(next);
+    if (rerender) this.render(this.#state.focusedNodeId);
+    return next;
+  }
+
+  /** Reset the linkage settings to their defaults, persist, and re-render. */
+  resetSettings() {
+    const next = resetStoredSettings();
+    this.#state.settings = next;
+    this.render(this.#state.focusedNodeId);
+    return next;
+  }
+
+  /**
+   * Hydrate persisted settings into this instance without re-rendering.
+   * Called at boot before the first render.
+   * @param {object} settings Persisted settings object.
+   */
+  hydrateSettings(settings) {
+    this.#state.settings = clampSettings(settings);
   }
 
   /**
@@ -128,13 +163,15 @@ export class LinkageGraph {
     cancelPendingTopology(this.#state);
     const generation = nextRenderGeneration(this.#state);
 
+    const settings = this.#state.settings;
+
     const container = document.getElementById('d3GraphCanvas');
     if (!container) return false;
     container.innerHTML = '';
 
     const tooltipRefs = gatherTooltipRefs();
 
-    const filtered = getFilteredBookmarksTop(LINKAGE_LIMIT);
+    const filtered = getFilteredBookmarksTop(settings.maxNodes);
     if (filtered.length === 0) {
       container.innerHTML = linkageEmptyStateHtml();
       return false;
@@ -174,12 +211,14 @@ export class LinkageGraph {
       linkRef,
       simRef,
       tooltipRefs,
+      settings,
     });
 
     // ---- Frame B: the expensive half, deferred until after the first paint --
     const buildRestOfGraph = () => {
       const { nodes: freshNodes, links } = buildLinkageGraph(filtered, {
         weighting: this.#state.weighting,
+        threshold: settings.linkThreshold,
       });
 
       prepareFocusedTopology(freshNodes, focusNode, width, height);
@@ -200,7 +239,7 @@ export class LinkageGraph {
       this.#state.simulation = simulation;
       simRef.current = simulation;
 
-      linkRef.current = createLinkSelection(linkWrapper, links);
+      linkRef.current = createLinkSelection(linkWrapper, links, settings.maxLinkStroke);
 
       const rest = appendNodeGroups(freshNodes.filter((n) => n !== focusNode));
       decorateNodes(rest);
@@ -248,7 +287,10 @@ export class LinkageGraph {
     }
 
     // ---- Unfocused render: one pass, as before ------------------------------
-    const built = buildLinkageGraph(filtered, { weighting: this.#state.weighting });
+    const built = buildLinkageGraph(filtered, {
+      weighting: this.#state.weighting,
+      threshold: settings.linkThreshold,
+    });
     nodesList = built.nodes;
     const links = built.links;
     domains = built.domains;
@@ -269,7 +311,7 @@ export class LinkageGraph {
     this.#state.simulation = simulation;
     simRef.current = simulation;
 
-    linkRef.current = createLinkSelection(linkWrapper, links);
+    linkRef.current = createLinkSelection(linkWrapper, links, settings.maxLinkStroke);
 
     const node = appendNodeGroups(nodesList);
     this.#state.nodes = nodesList;
@@ -406,7 +448,7 @@ export function openLinkageForBookmark(id) {
   }
   const focused = linkageGraph.render(id);
   if (!focused) {
-    showToast('該書籤不在目前的關聯圖中（超出前 50 筆或已被篩除）');
+    showToast(`該書籤不在目前的關聯圖中（超出前 ${linkageGraph.settings.maxNodes} 筆或已被篩除）`);
   }
   return focused;
 }

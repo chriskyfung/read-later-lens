@@ -32,8 +32,8 @@ export const LINK_STROKE_RANGE = LINK_STROKE_MAX - LINK_STROKE_MIN;
 
 /**
  * Map a link's similarity `value` (cosine in `[0, 1]`) onto a rendered
- * stroke-width in `[LINK_STROKE_MIN, LINK_STROKE_MAX]`, so stronger
- * similarity draws a thicker line.
+ * stroke-width in `[LINK_STROKE_MIN, max]`, so stronger similarity draws a
+ * thicker line.
  *
  * The link records produced by src/analytics/linkage.js carry `value`, not
  * `weight`. The previous code read the nonexistent `weight` field (undefined
@@ -44,11 +44,12 @@ export const LINK_STROKE_RANGE = LINK_STROKE_MAX - LINK_STROKE_MIN;
  * stays robust for any caller.
  *
  * @param {number} value link similarity, expected in [0, 1]
- * @returns {number} stroke width in [LINK_STROKE_MIN, LINK_STROKE_MAX]
+ * @param {number} [max=LINK_STROKE_MAX] Maximum rendered stroke width.
+ * @returns {number} stroke width in [LINK_STROKE_MIN, max]
  */
-export function linkStrokeWidth(value) {
-  const width = LINK_STROKE_MIN + (value ?? 0) * LINK_STROKE_RANGE;
-  return Math.min(LINK_STROKE_MAX, Math.max(LINK_STROKE_MIN, width));
+export function linkStrokeWidth(value, max = LINK_STROKE_MAX) {
+  const width = LINK_STROKE_MIN + (value ?? 0) * (max - LINK_STROKE_MIN);
+  return Math.min(max, Math.max(LINK_STROKE_MIN, width));
 }
 
 /**
@@ -87,9 +88,10 @@ export function createForceSimulation(nodes, links, width, height) {
  *
  * @param {d3.Selection} parent The zoomable `<g>`.
  * @param {{ source: string|object, target: string|object, value: number }[]} links
+ * @param {number} [maxStroke=LINK_STROKE_MAX] Maximum rendered stroke width.
  * @returns {d3.Selection} the line selection
  */
-export function createLinkSelection(parent, links) {
+export function createLinkSelection(parent, links, maxStroke = LINK_STROKE_MAX) {
   return parent
     .append('g')
     .selectAll('line')
@@ -98,7 +100,7 @@ export function createLinkSelection(parent, links) {
     .append('line')
     .attr('stroke', LINK_REST_STROKE)
     .attr('stroke-opacity', LINK_REST_STROKE_OPACITY)
-    .attr('stroke-width', (d) => linkStrokeWidth(d.value));
+    .attr('stroke-width', (d) => linkStrokeWidth(d.value, maxStroke));
 }
 
 /**

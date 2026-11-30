@@ -47,4 +47,16 @@ describe('linkStrokeWidth', () => {
   it('treats undefined as zero (floor)', () => {
     expect(linkStrokeWidth(undefined)).toBe(1);
   });
+
+  it('honors a custom maximum stroke width', () => {
+    // cosine 1 maps to the custom ceiling, cosine 0 to the floor.
+    expect(linkStrokeWidth(1, 4)).toBe(4);
+    expect(linkStrokeWidth(0, 4)).toBe(1);
+    expect(linkStrokeWidth(0.5, 4)).toBeCloseTo(2.5);
+    // A custom ceiling below the default still clamps upward values to it.
+    expect(linkStrokeWidth(1, 2)).toBe(2);
+    expect(linkStrokeWidth(2, 2)).toBe(2);
+    // A custom ceiling above the default is respected too.
+    expect(linkStrokeWidth(1, 16)).toBe(16);
+  });
 });

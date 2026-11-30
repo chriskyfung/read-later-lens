@@ -53,6 +53,16 @@ export function fitAllNodes() {
   linkageGraph.fitAllNodes();
 }
 
+/** Partially update linkage settings, persist, and re-render. */
+export function setLinkageSettings(partial) {
+  return linkageGraph.setSettings(partial);
+}
+
+/** Reset linkage settings to defaults, persist, and re-render. */
+export function resetLinkageSettings() {
+  return linkageGraph.resetSettings();
+}
+
 /**
  * Highlight and center a rendered node by bookmark id.
  * @param {string} id

@@ -44,8 +44,9 @@ export function nodeLabelOffsetX(degree) {
  * it was actually cut.
  *
  * @param {string} title
+ * @param {number} [chars=NODE_LABEL_CHARS] Max characters before ellipsis.
  * @returns {string}
  */
-export function truncateNodeLabel(title) {
-  return title.substring(0, NODE_LABEL_CHARS) + (title.length > NODE_LABEL_CHARS ? '...' : '');
+export function truncateNodeLabel(title, chars = NODE_LABEL_CHARS) {
+  return title.substring(0, chars) + (title.length > chars ? '...' : '');
 }

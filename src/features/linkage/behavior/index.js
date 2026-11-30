@@ -25,6 +25,7 @@ export {
   truncateNodeLabel,
 } from './nodes.js';
 export { afterPaint, gatherTooltipRefs, createScene, createNodeLayer } from './scene.js';
+export { LINKAGE_LIMIT } from '@/analytics';
 export {
   LINK_STROKE_MIN,
   LINK_STROKE_MAX,
@@ -51,16 +52,12 @@ export {
   resolveFocusTarget,
   prepareFocusedTopology,
 } from './topology.js';
-export {
-  LINKAGE_LIMIT,
-  LinkageGraph,
-  linkageGraph,
-  resize,
-  openLinkageForBookmark,
-} from './graph.js';
+export { LinkageGraph, linkageGraph, resize, openLinkageForBookmark } from './graph.js';
 export {
   renderConceptLinkageGraph,
   setLinkageWeighting,
+  setLinkageSettings,
+  resetLinkageSettings,
   zoomGraphBy,
   fitAllNodes,
   resetGraphZoom,

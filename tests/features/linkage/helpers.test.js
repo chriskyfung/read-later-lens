@@ -58,6 +58,12 @@ describe('node sizing', () => {
     expect(truncateNodeLabel('0123456789')).toBe('0123456789');
     expect(truncateNodeLabel('01234567890')).toBe('0123456789...');
   });
+
+  it('truncates to a custom character limit', () => {
+    expect(truncateNodeLabel('alpha beta gamma', 5)).toBe('alpha...');
+    expect(truncateNodeLabel('alpha beta gamma', 100)).toBe('alpha beta gamma');
+    expect(truncateNodeLabel('hi', 1)).toBe('h...');
+  });
 });
 
 describe('link stroke width', () => {
