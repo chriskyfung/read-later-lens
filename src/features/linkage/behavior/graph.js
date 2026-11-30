@@ -28,6 +28,7 @@ import {
   wireSimulationHandlers,
 } from './simulation.js';
 import { prepareFocusedTopology, resolveFocusTarget, unpinNode, pinNodeAt } from './topology.js';
+import { computeFitTransform } from './fit.js';
 import {
   createGraphState,
   cancelPendingTopology,
@@ -303,6 +304,17 @@ export class LinkageGraph {
   zoomBy(factor) {
     const { svg, zoom } = this.#state;
     if (svg && zoom) svg.transition().call(zoom.scaleBy, factor);
+  }
+
+  /** Fit every rendered node into the viewport (toolbar "show all" button). */
+  fitAllNodes() {
+    const { svg, zoom, nodes, width, height } = this.#state;
+    if (!svg || !zoom || !nodes || nodes.length === 0) return;
+
+    const [kMin, kMax] = zoom.scaleExtent();
+    const t = computeFitTransform(nodes, width, height, { kMin, kMax });
+    if (!t) return;
+    svg.call(zoom.transform, d3.zoomIdentity.translate(t.x, t.y).scale(t.k));
   }
 
   /**

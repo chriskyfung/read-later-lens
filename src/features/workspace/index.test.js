@@ -191,9 +191,11 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('id="resetGraphBtn"');
     expect(html()).toContain('title="放大"');
     expect(html()).toContain('title="縮小"');
+    expect(html()).toContain('title="顯示全部節點"'); // fit-all-nodes control
     expect(html()).toContain('重置視圖');
     expect(html()).toContain('data-lucide="zoom-in"'); // zoom-in control icon
     expect(html()).toContain('data-lucide="zoom-out"'); // zoom-out control icon
+    expect(html()).toContain('data-lucide="maximize"'); // fit-all-nodes control icon
     expect(html()).toContain('id="d3GraphCanvas"');
     expect(html()).toContain('min-h-112.5');
   });

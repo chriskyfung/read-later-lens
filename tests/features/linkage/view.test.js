@@ -14,6 +14,7 @@
  * in tests/helpers/linkage.js.
  */
 
+import * as d3 from 'd3';
 import { describe, it, expect, afterEach } from 'vitest';
 import {
   renderConceptLinkageGraph,
@@ -156,6 +157,46 @@ describe('resetGraphZoom', () => {
 
     expect(canvas.querySelector('svg')).toBeNull();
     expect(canvas.textContent).toContain('尚無書籤可構建關聯網絡拓撲圖');
+  });
+});
+
+describe('fitAllNodes', () => {
+  it('is a safe no-op before any render', () => {
+    expect(() => linkageGraph.fitAllNodes()).not.toThrow();
+  });
+
+  it('fits every node inside the viewport and clamps the scale to the extent', () => {
+    createCanvas();
+    setBookmarks([BM(1), BM(2), BM(3)]);
+    renderConceptLinkageGraph();
+
+    const svg = linkageGraph.state.svg;
+    expect(svg).not.toBeNull();
+
+    linkageGraph.fitAllNodes();
+
+    const t = d3.zoomTransform(svg.node());
+    const { width, height } = linkageGraph.state;
+    const nodes = linkageGraph.state.nodes;
+    expect(nodes).not.toBeNull();
+
+    // The computed scale stays within the zoom extent [0.2, 5].
+    expect(t.k).toBeGreaterThanOrEqual(0.2);
+    expect(t.k).toBeLessThanOrEqual(5);
+
+    // Every node's rendered centre falls inside the viewport (with the 40px
+    // padding that fitAllNodes reserves at each edge). A 1px tolerance absorbs
+    // float rounding on nodes that land exactly on the padding boundary.
+    const padding = 40;
+    const tol = 1;
+    for (const d of nodes) {
+      const rx = t.k * d.x + t.x;
+      const ry = t.k * d.y + t.y;
+      expect(rx).toBeGreaterThanOrEqual(padding - tol);
+      expect(rx).toBeLessThanOrEqual(width - padding + tol);
+      expect(ry).toBeGreaterThanOrEqual(padding - tol);
+      expect(ry).toBeLessThanOrEqual(height - padding + tol);
+    }
   });
 });
 

@@ -38,6 +38,7 @@ vi.mock('@/features/domains', () => ({ renderDomainChart: vi.fn() }));
 vi.mock('@/features/linkage', () => ({
   renderConceptLinkageGraph: vi.fn(),
   zoomGraphBy: vi.fn(),
+  fitAllNodes: vi.fn(),
   resetGraphZoom: vi.fn(),
   resize: vi.fn(),
   linkageGraph: { dispose: vi.fn() },
@@ -108,7 +109,7 @@ const { activateTab } = await import('@/behavior/tabs.js');
 const { showToast } = await import('@/utils/dom');
 const { renderWordCloud } = await import('@/features/wordcloud');
 const { renderDomainChart } = await import('@/features/domains');
-const { renderConceptLinkageGraph } = await import('@/features/linkage');
+const { renderConceptLinkageGraph, fitAllNodes } = await import('@/features/linkage');
 
 // ---- DOM stubs -----------------------------------------------------------
 const els = {};
@@ -462,6 +463,12 @@ describe('registerWorkspaceListeners', () => {
     tabs[0].dataset.tab = 'bookmarks';
     tabs[0].dispatch('click');
     expect(activateTab).toHaveBeenCalledWith('bookmarks');
+  });
+
+  it('wires the fitAllNodesBtn', () => {
+    registerWorkspaceListeners();
+    el('fitAllNodesBtn').dispatch('click');
+    expect(fitAllNodes).toHaveBeenCalled();
   });
 
   it('wires the selectAllCheckbox', () => {

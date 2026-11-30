@@ -2,7 +2,7 @@
  * @fileoverview Workspace graph actions — D3 zoom controls and the TF ⇄ TF-IDF
  * weighting toggle. The zoom/pan state lives in src/features/linkage/behavior/.
  */
-import { zoomGraphBy, resetGraphZoom, setLinkageWeighting } from '@/features/linkage';
+import { zoomGraphBy, resetGraphZoom, fitAllNodes, setLinkageWeighting } from '@/features/linkage';
 
 /** Zoom multiplier applied per zoom-in step. */
 export const ZOOM_IN_FACTOR = 1.3;
@@ -29,6 +29,11 @@ export function zoomOut() {
  */
 export function resetZoom() {
   resetGraphZoom();
+}
+
+/** Fit every node of the concept-linkage graph into the viewport. */
+export function fitGraph() {
+  fitAllNodes();
 }
 
 /**

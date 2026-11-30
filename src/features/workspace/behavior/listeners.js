@@ -10,7 +10,7 @@ import { renderBookmarkCards, updateBatchActionBar } from '@/features/bookmarks'
 import { WORKSPACE_IDS } from '../components/constants.js';
 import { getDeps } from './deps.js';
 import { switchTab } from './tabActions.js';
-import { zoomIn, zoomOut, resetZoom, applyWeighting } from './graphActions.js';
+import { zoomIn, zoomOut, resetZoom, fitGraph, applyWeighting } from './graphActions.js';
 import { confirmDeleteBookmark, confirmDeleteSelectedBookmarks } from './actions.js';
 
 /**
@@ -65,6 +65,7 @@ export function registerWorkspaceListeners() {
   // D3 Zoom Controls (zoom/pan state lives in src/features/linkage/behavior.js)
   document.getElementById('zoomInBtn')?.addEventListener('click', zoomIn);
   document.getElementById('zoomOutBtn')?.addEventListener('click', zoomOut);
+  document.getElementById('fitAllNodesBtn')?.addEventListener('click', fitGraph);
   document.getElementById('resetGraphBtn')?.addEventListener('click', resetZoom);
 
   // TF ⇄ TF-IDF toggle — re-renders the graph with the new scoring mode.

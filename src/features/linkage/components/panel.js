@@ -25,6 +25,9 @@ export function panelLinkageHtml() {
               <button id="zoomOutBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="縮小">
                 <i class="size-4" data-lucide="zoom-out"></i>
               </button>
+              <button id="fitAllNodesBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="顯示全部節點">
+                <i class="size-4" data-lucide="maximize"></i>
+              </button>
               <button id="resetGraphBtn"
                 class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg">重置視圖</button>
               <label class="text-xs text-slate-300 flex items-center gap-1 cursor-pointer">

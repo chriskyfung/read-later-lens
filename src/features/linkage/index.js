@@ -54,6 +54,7 @@ export {
   renderConceptLinkageGraph,
   setLinkageWeighting,
   zoomGraphBy,
+  fitAllNodes,
   resetGraphZoom,
   focusLinkageNode,
   openLinkageForBookmark,

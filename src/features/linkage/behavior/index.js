@@ -62,6 +62,7 @@ export {
   renderConceptLinkageGraph,
   setLinkageWeighting,
   zoomGraphBy,
+  fitAllNodes,
   resetGraphZoom,
   focusLinkageNode,
 } from './render.js';
