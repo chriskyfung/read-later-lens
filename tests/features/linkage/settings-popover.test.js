@@ -102,6 +102,21 @@ describe('settings popover', () => {
     expect(isPopoverOpen()).toBe(false);
   });
 
+  it('applies weighting from the popover form', () => {
+    const onApply = vi.fn();
+    initLinkageSettingsController({ getSettings: () => defaults, onApply });
+    click('linkageSettingsBtn');
+
+    const weighting = document.getElementById('setting-weighting');
+    expect(weighting.checked).toBe(false); // defaults: weighting 'tf'
+    weighting.click();
+
+    click('applyLinkageSettingsBtn');
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onApply.mock.calls[0][0]).toMatchObject({ weighting: 'tfidf' });
+    expect(isPopoverOpen()).toBe(false);
+  });
+
   it('does not throw when the settings button is not mounted', () => {
     expect(() =>
       initLinkageSettingsController({

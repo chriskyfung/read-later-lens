@@ -15,7 +15,6 @@ import {
   zoomOut,
   resetZoom,
   fitGraph,
-  applyWeighting,
   applyLinkageSettings,
   linkageGraph,
 } from './graphActions.js';
@@ -76,11 +75,6 @@ export function registerWorkspaceListeners() {
   document.getElementById('zoomOutBtn')?.addEventListener('click', zoomOut);
   document.getElementById('fitAllNodesBtn')?.addEventListener('click', fitGraph);
   document.getElementById('resetGraphBtn')?.addEventListener('click', resetZoom);
-
-  // TF ⇄ TF-IDF toggle — re-renders the graph with the new scoring mode.
-  document.getElementById('weightingTfidfToggle')?.addEventListener('change', (e) => {
-    applyWeighting(e.target.checked);
-  });
 
   // Linkage settings popover — opens from the linkage toolbar settings button.
   initLinkageSettingsController({

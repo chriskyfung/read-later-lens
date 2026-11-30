@@ -47,6 +47,7 @@ describe('defaults', () => {
     expect(DEFAULT_LINKAGE_SETTINGS.maxLinkStroke).toBe(8);
     expect(DEFAULT_LINKAGE_SETTINGS.nodeLabelChars).toBe(10);
     expect(DEFAULT_LINKAGE_SETTINGS.linkThreshold).toBe(0.15);
+    expect(DEFAULT_LINKAGE_SETTINGS.weighting).toBe('tf');
     expect(DEFAULT_LINKAGE_SETTINGS.showNodeLabels).toBe(true);
     expect(Object.isFrozen(DEFAULT_LINKAGE_SETTINGS)).toBe(true);
   });
@@ -69,6 +70,7 @@ describe('SETTINGS_FIELDS', () => {
       'maxNodes',
       'nodeLabelChars',
       'showNodeLabels',
+      'weighting',
     ]);
   });
 
@@ -81,6 +83,7 @@ describe('SETTINGS_FIELDS', () => {
     expect(byKey.linkThreshold.min).toBe(0.05);
     expect(byKey.linkThreshold.max).toBe(0.5);
     expect(byKey.showNodeLabels.control).toBe('toggle');
+    expect(byKey.weighting.control).toBe('toggle');
   });
 });
 
@@ -113,6 +116,7 @@ describe('clampSettings', () => {
         maxLinkStroke: 12,
         nodeLabelChars: 40,
         linkThreshold: 0.3,
+        weighting: 'tfidf',
         showNodeLabels: false,
       };
       saveSettings(original);
@@ -179,6 +183,13 @@ describe('clampSettings', () => {
     expect(clampSettings({ linkThreshold: 0.01 }).linkThreshold).toBe(0.05);
     expect(clampSettings({ linkThreshold: 0.5 }).linkThreshold).toBe(0.5);
     expect(clampSettings({ linkThreshold: 0.51 }).linkThreshold).toBe(0.5);
+  });
+
+  it('coerces weighting to tf or tfidf', () => {
+    expect(clampSettings({ weighting: 'tfidf' }).weighting).toBe('tfidf');
+    expect(clampSettings({ weighting: 'tf' }).weighting).toBe('tf');
+    expect(clampSettings({ weighting: 'bogus' }).weighting).toBe('tf');
+    expect(clampSettings({ weighting: undefined }).weighting).toBe('tf');
   });
 
   it('coerces showNodeLabels to boolean and keeps other keys intact', () => {

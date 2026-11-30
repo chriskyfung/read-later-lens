@@ -29,6 +29,7 @@ const NODE_LABEL_CHARS_CAP = 100;
  * @property {number} maxLinkStroke   1..MAX_LINK_STROKE_CAP (default LINK_STROKE_MAX)
  * @property {number} nodeLabelChars  10..NODE_LABEL_CHARS_CAP (default 10)
  * @property {number} linkThreshold   0.05..0.50 (default LINKAGE_THRESHOLD)
+ * @property {'tf'|'tfidf'} weighting Link scoring mode (panel checkbox; default 'tf')
  * @property {boolean} showNodeLabels (default true)
  */
 
@@ -47,6 +48,7 @@ export const DEFAULT_LINKAGE_SETTINGS = /** @type {Readonly<LinkageSettings>} */
     maxLinkStroke: LINK_STROKE_MAX,
     nodeLabelChars: 10,
     linkThreshold: LINKAGE_THRESHOLD,
+    weighting: 'tf',
     showNodeLabels: true,
   })
 );
@@ -84,6 +86,11 @@ export const SETTINGS_FIELDS = /** @type {SettingField[]} */ ([
     min: 0.05,
     max: 0.5,
     step: 0.01,
+  },
+  {
+    key: 'weighting',
+    label: 'TF-IDF 權重',
+    control: 'toggle',
   },
   {
     key: 'showNodeLabels',
@@ -150,6 +157,9 @@ export function clampSettings(partial = {}) {
       0.05,
       0.5,
     );
+  }
+  if (Reflect.has(partial, 'weighting')) {
+    out.weighting = partial.weighting === 'tfidf' ? 'tfidf' : 'tf';
   }
   if (Reflect.has(partial, 'showNodeLabels')) {
     out.showNodeLabels = Boolean(partial.showNodeLabels);

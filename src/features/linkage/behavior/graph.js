@@ -78,7 +78,7 @@ export class LinkageGraph {
 
   /** Current link scoring mode ('tf' | 'tfidf'). */
   get weighting() {
-    return this.#state.weighting;
+    return this.#state.settings.weighting;
   }
 
   /** Live linkage view settings (max nodes, stroke width, label chars, threshold, labels). */
@@ -217,7 +217,7 @@ export class LinkageGraph {
     // ---- Frame B: the expensive half, deferred until after the first paint --
     const buildRestOfGraph = () => {
       const { nodes: freshNodes, links } = buildLinkageGraph(filtered, {
-        weighting: this.#state.weighting,
+        weighting: settings.weighting,
         threshold: settings.linkThreshold,
         limit: settings.maxNodes,
       });
@@ -289,7 +289,7 @@ export class LinkageGraph {
 
     // ---- Unfocused render: one pass, as before ------------------------------
     const built = buildLinkageGraph(filtered, {
-      weighting: this.#state.weighting,
+      weighting: settings.weighting,
       threshold: settings.linkThreshold,
       limit: settings.maxNodes,
     });
@@ -332,14 +332,11 @@ export class LinkageGraph {
     return false;
   }
 
-  /**
-   * Switch the graph's link scoring mode ('tf' | 'tfidf') and re-render.
+  /** Switch the graph's link scoring mode ('tf' | 'tfidf') and re-render.
    * Panel checkbox. Preserves the focused bookmark across the toggle.
    */
   setWeighting(mode) {
-    const focusId = this.#state.focusedNodeId;
-    this.#state.weighting = mode;
-    this.render(focusId);
+    this.setSettings({ weighting: mode }, { rerender: true });
   }
 
   /**

@@ -22,7 +22,11 @@ export function linkageSettingsFormValues(form) {
   for (const field of SETTINGS_FIELDS) {
     const input = form.querySelector(`#setting-${field.key}`);
     if (!input) continue;
-    partial[field.key] = field.control === 'toggle' ? input.checked : Number(input.value);
+    if (field.key === 'weighting') {
+      partial[field.key] = input.checked ? 'tfidf' : 'tf';
+    } else {
+      partial[field.key] = field.control === 'toggle' ? input.checked : Number(input.value);
+    }
   }
   return clampSettings(partial);
 }
@@ -33,7 +37,9 @@ export function populateSettingsForm(form, settings) {
     const input = form.querySelector(`#setting-${field.key}`);
     const valueSpan = form.querySelector(`#setting-${field.key}-value`);
     if (!input) continue;
-    if (field.control === 'toggle') {
+    if (field.key === 'weighting') {
+      input.checked = settings.weighting === 'tfidf';
+    } else if (field.control === 'toggle') {
       input.checked = Boolean(settings[field.key]);
     } else {
       input.value = settings[field.key];

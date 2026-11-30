@@ -17,8 +17,22 @@ import { SETTINGS_FIELDS } from '../behavior/settings.js';
 export function linkageSettingsFormHtml(settings) {
   const rows = SETTINGS_FIELDS.map((field) => {
     const id = `setting-${field.key}`;
-    const value = field.control === 'toggle' ? Boolean(settings[field.key]) : settings[field.key];
-    const checked = field.control === 'toggle' && value ? 'checked' : '';
+    const value =
+      field.key === 'weighting'
+        ? settings.weighting === 'tfidf'
+          ? 'TF-IDF'
+          : 'TF'
+        : field.control === 'toggle'
+          ? Boolean(settings[field.key])
+          : settings[field.key];
+    const checked =
+      field.key === 'weighting'
+        ? settings.weighting === 'tfidf'
+          ? 'checked'
+          : ''
+        : field.control === 'toggle' && value
+          ? 'checked'
+          : '';
     const attrs =
       field.control === 'range' ? `min="${field.min}" max="${field.max}" step="${field.step}"` : '';
     const inputType = field.control === 'toggle' ? 'checkbox' : 'range';

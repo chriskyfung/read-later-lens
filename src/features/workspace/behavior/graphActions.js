@@ -1,12 +1,11 @@
 /**
- * @fileoverview Workspace graph actions — D3 zoom controls and the TF ⇄ TF-IDF
- * weighting toggle. The zoom/pan state lives in src/features/linkage/behavior/.
+ * @fileoverview Workspace graph actions — D3 zoom controls and linkage view
+ * settings wiring. The zoom/pan state lives in src/features/linkage/behavior/.
  */
 import {
   zoomGraphBy,
   resetGraphZoom,
   fitAllNodes,
-  setLinkageWeighting,
   linkageGraph,
   setLinkageSettings,
   resetLinkageSettings,
@@ -42,14 +41,6 @@ export function resetZoom() {
 /** Fit every node of the concept-linkage graph into the viewport. */
 export function fitGraph() {
   fitAllNodes();
-}
-
-/**
- * Switch the graph's scoring mode between TF and TF-IDF.
- * @param {boolean} enabled - True for TF-IDF, false for TF.
- */
-export function applyWeighting(enabled) {
-  setLinkageWeighting(enabled ? 'tfidf' : 'tf');
 }
 
 /** Partially update linkage settings, persist, and re-render. */

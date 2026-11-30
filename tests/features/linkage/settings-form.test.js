@@ -42,6 +42,10 @@ describe('linkageSettingsFormHtml', () => {
     expect(html).toContain('min="0.05" max="0.5" step="0.01"');
     expect(html).toContain('value="0.3"');
     expect(html).not.toContain('type="toggle"');
+    // weighting is a string toggle, not a boolean range
+    expect(html).toContain('id="setting-weighting"');
+    expect(html).toContain('value="TF"');
+    expect(html).not.toContain('type="toggle"');
   });
 
   it('renders a toggle input for showNodeLabels with checked when true', () => {
@@ -50,6 +54,16 @@ describe('linkageSettingsFormHtml', () => {
     expect(on).toContain('<input type="checkbox" id="setting-showNodeLabels" value="true" checked');
     const off = squash(linkageSettingsFormHtml({ ...settings, showNodeLabels: false }));
     expect(off).toContain('<input type="checkbox" id="setting-showNodeLabels" value="false"');
+    expect(off).not.toContain('checked');
+  });
+
+  it('renders a weighting toggle showing TF-IDF or TF', () => {
+    const squash = (s) => s.replace(/\s+/g, ' ');
+    const on = squash(linkageSettingsFormHtml({ ...settings, weighting: 'tfidf' }));
+    expect(on).toContain('value="TF-IDF"');
+    expect(on).toContain('checked');
+    const off = squash(linkageSettingsFormHtml({ ...settings, weighting: 'tf' }));
+    expect(off).toContain('value="TF"');
     expect(off).not.toContain('checked');
   });
 

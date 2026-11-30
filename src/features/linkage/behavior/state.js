@@ -38,9 +38,8 @@ import { createDefaultSettings } from './settings.js';
  * @property {{ cancel: () => void }|null} pendingTopologyTimer Deferred Frame
  *   B handle returned by `afterPaint` (see ./linkage/scene.js); `cancel()`
  *   stops both the rAF and the inner macrotask stage.
- * @property {'tf'|'tfidf'} weighting Link scoring mode (panel checkbox).
  * @property {import('./settings.js').LinkageSettings} settings Live linkage
- *   view settings (max nodes, stroke width, label chars, threshold, labels).
+ *   view settings (max nodes, stroke width, label chars, threshold, weighting, labels).
  */
 
 /**
@@ -61,7 +60,6 @@ export function createGraphState() {
     pendingFocusCenter: false,
     renderGeneration: 0,
     pendingTopologyTimer: null,
-    weighting: 'tf',
     settings: createDefaultSettings(),
   };
 }
