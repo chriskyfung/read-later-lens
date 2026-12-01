@@ -28,7 +28,7 @@ vi.mock('@/core/persistence', async (importOriginal) => ({
   ...(await importOriginal()),
   isStateFresh: async () => gate.fresh,
 }));
-vi.mock('@/behavior/tabs.js', () => ({ activateTab: vi.fn() }));
+vi.mock('@/components/tabs', () => ({ activateTab: vi.fn() }));
 vi.mock('@/utils/dom', async (importOriginal) => ({
   ...(await importOriginal()),
   showToast: vi.fn(),
@@ -105,7 +105,7 @@ vi.mock('@/features/bookmarks', () => ({
   updateBatchActionBar: vi.fn(),
 }));
 
-const { activateTab } = await import('@/behavior/tabs.js');
+const { activateTab } = await import('@/components/tabs');
 const { showToast } = await import('@/utils/dom');
 const { renderWordCloud } = await import('@/features/wordcloud');
 const { renderDomainChart } = await import('@/features/domains');
