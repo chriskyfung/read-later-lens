@@ -18,6 +18,7 @@
  * Listener registration (close buttons) lives in src/app/modalListeners.js
  * and must run AFTER mountModals().
  */
+
 import { readerModalHtml } from '@/features/reader';
 import { similarityModalHtml } from '@/features/similarityModal';
 import { saveModalHtml } from '@/io/components/saveModal.js';
@@ -25,8 +26,8 @@ import { importModalHtml } from '@/io/components/importModal.js';
 import { duplicateModalHtml } from '@/io/components/duplicateModal.js';
 import { trashModalHtml } from '@/features/trash';
 import { queueModalHtml } from '@/features/readingQueue';
-import { toastHtml } from './toast';
-import { popoverHtml } from './popover';
+import { toastHtml } from '../toast';
+import { popoverHtml } from '../popover';
 
 /**
  * Append all overlay markup to the end of <body> (monolith order preserved).
