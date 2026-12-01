@@ -30,6 +30,11 @@ export function cosineScore(freqA, freqB, idf = null) {
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
+/** Inverse document frequency for one term: `log(1 + N / (1 + df))`. */
+export function idfFromDf(df, N) {
+  return Math.log(1 + N / (1 + df));
+}
+
 export function buildIdf(freqs) {
   const df = new Map();
   for (const freq of freqs) {
@@ -39,7 +44,7 @@ export function buildIdf(freqs) {
   }
   const idf = new Map();
   for (const [term, count] of df) {
-    idf.set(term, Math.log(1 + freqs.length / (1 + count)));
+    idf.set(term, idfFromDf(count, freqs.length));
   }
   return idf;
 }
