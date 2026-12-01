@@ -25,6 +25,8 @@ export { escapeHtml, safeUrl } from './escape.js';
 
 export { on } from './bind.js';
 
+export { positionAnchored, dismissOnOutsideAndEscape } from './anchoredPanel.js';
+
 export { showToast } from '@/components/toast';
 
 export { openPopover, closePopover, togglePopover, isPopoverOpen } from '@/components/popover';
