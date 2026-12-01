@@ -15,6 +15,7 @@
  */
 
 import { on } from '@/utils/dom/bind.js';
+import { positionAnchored, dismissOnOutsideAndEscape } from '@/utils/dom/anchoredPanel.js';
 
 const POPOVER_ID = 'rllPopover';
 const POPOVER_BOX_ID = 'rllPopoverBox';
@@ -27,6 +28,7 @@ const GAP = 6;
 
 let anchorEl = null;
 let listenersBound = false;
+let dismissDisposer = null;
 
 function popover() {
   return document.getElementById(POPOVER_ID);
@@ -53,69 +55,15 @@ export function closePopover() {
   const el = popover();
   if (!el || el.classList.contains('hidden')) return;
   el.classList.add('hidden');
-  // Release global dismissal listeners while the popover is closed.
-  document.removeEventListener('click', onDocumentClick);
-  document.removeEventListener('keydown', onDocumentKeydown);
+  // Release dismissal listeners while the popover is closed.
+  if (dismissDisposer) {
+    dismissDisposer();
+    dismissDisposer = null;
+  }
   if (anchorEl && typeof anchorEl.focus === 'function') {
     anchorEl.focus();
   }
   anchorEl = null;
-}
-
-/** Position the popover near its anchor, clamped into the viewport. */
-function position(anchor, align) {
-  const el = popover();
-  const box = boxEl();
-  if (!el || !box || !anchor) return;
-  const rect = anchor.getBoundingClientRect();
-
-  // Measure the box once it is visible but still off-screen / unpositioned.
-  el.classList.remove('hidden');
-  const boxRect = box.getBoundingClientRect();
-
-  let left = align === 'end' ? rect.right - boxRect.width : rect.left;
-  let top = rect.bottom + GAP;
-
-  const viewportWidth = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-  const viewportHeight = Math.max(
-    document.documentElement.clientHeight || 0,
-    window.innerHeight || 0,
-  );
-
-  // Clamp horizontally.
-  if (left + boxRect.width > viewportWidth) {
-    left = viewportWidth - boxRect.width - POPUP_PADDING;
-  }
-  if (left < POPUP_PADDING) left = POPUP_PADDING;
-
-  // Clamp vertically: fall back to above the anchor when there is no room below.
-  if (top + boxRect.height > viewportHeight) {
-    top = rect.top - boxRect.height - GAP;
-  }
-  if (top < POPUP_PADDING) top = POPUP_PADDING;
-
-  el.style.left = `${Math.round(left)}px`;
-  el.style.top = `${Math.round(top)}px`;
-  el.style.width = 'auto';
-}
-
-/** Dismiss on a click outside the popover and its anchor. */
-function onDocumentClick(event) {
-  const el = popover();
-  if (!el || el.classList.contains('hidden')) return;
-  const target = event.target;
-  if (el.contains(target)) return;
-  if (anchorEl && anchorEl.contains(target)) return;
-  closePopover();
-}
-
-/** Dismiss on Escape. */
-function onDocumentKeydown(event) {
-  if (event.key !== 'Escape') return;
-  const el = popover();
-  if (!el || el.classList.contains('hidden')) return;
-  closePopover();
-  event.preventDefault();
 }
 
 /**
@@ -135,12 +83,20 @@ export function openPopover({ anchor, content = '', title = '', align = 'start' 
   if (contentNode) contentNode.innerHTML = content;
   if (titleNode) titleNode.textContent = title;
 
-  position(anchor, align);
+  // Make the shell measurable, position it via the shared anchored-panel core,
+  // then reveal it.
   el.classList.remove('hidden');
+  positionAnchored({
+    element: el,
+    measureElement: boxEl(),
+    anchor,
+    align,
+    padding: POPUP_PADDING,
+    gap: GAP,
+  });
 
   // Arm dismissal gestures while open.
-  document.addEventListener('click', onDocumentClick);
-  document.addEventListener('keydown', onDocumentKeydown);
+  dismissDisposer = dismissOnOutsideAndEscape({ panel: popover, anchor, onDismiss: closePopover });
 
   anchorEl = anchor;
   if (typeof titleNode?.focus === 'function') {

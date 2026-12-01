@@ -5,7 +5,7 @@
  */
 
 // --- Presentation (markup only) ---
-export { mountHeader, headerHtml, HEADER_IDS } from './components';
+export { mountHeader, headerHtml, HEADER_IDS, searchHelpTooltipHtml } from './components';
 
 // --- Behavior (state / events / side-effects) ---
 export {
