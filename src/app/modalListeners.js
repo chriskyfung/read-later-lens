@@ -2,7 +2,7 @@
  * @fileoverview Modal listener registration — close buttons + keyboard + reader actions.
  *
  * Extracted from the monolith's DOMContentLoaded block in index.html. Must be
- * called AFTER mountModals() (src/components/modals.js) so the buttons exist.
+ * called AFTER mountModals() (src/components/modals/) so the buttons exist.
  * All other modal button wiring (save/back, unified exports, duplicate
  * resolution, file input) lives with its owning feature module (src/io/*).
  *

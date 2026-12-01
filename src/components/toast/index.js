@@ -1,8 +1,9 @@
-/** @fileoverview Toast markup barrel — stable public surface for the split.
-
-Mirrors src/components/header/index.js: importers reach through this facade,
-not into the individual module, so the internal file layout can evolve without
-touching callers.
+/**
+ * @fileoverview Toast barrel — stable public surface for the split.
+ *
+ * Markup (toastHtml) and behavior (showToast) live side by side; external
+ * importers reach through this facade, not into the individual modules.
  */
 
 export { toastHtml } from './toast.js';
+export { showToast } from './toastBehavior.js';

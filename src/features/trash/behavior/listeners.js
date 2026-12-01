@@ -5,7 +5,7 @@ import { confirmEmptyTrash, restoreBookmark, confirmPurgeBookmark } from './acti
 /**
  * Attach the trash listeners (delegated row actions + empty trash).
  *
- * Register AFTER mountModals() (src/components/modals.js) so the buttons exist.
+ * Register AFTER mountModals() (src/components/modals/) so the buttons exist.
  * Each call binds once (same as the original); the returned disposer removes
  * exactly the handlers this call added.
  * @returns {function} Disposer that removes both listeners.

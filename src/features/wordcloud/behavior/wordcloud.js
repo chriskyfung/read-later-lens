@@ -17,7 +17,7 @@ import { getFilteredBookmarks } from 'src/core/filters.js';
 import { wordCloudFrequenciesAsync } from '@/analytics';
 import { setSearchQuery } from '@/core/state';
 import { setSearchInputValue } from '@/features/header';
-import { activateTab } from '@/behavior/tabs.js';
+import { activateTab } from '@/components/tabs';
 import { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from '../components';
 
 let deps = { render: () => {} };

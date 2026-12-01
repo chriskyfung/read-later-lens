@@ -2,7 +2,7 @@
  * @fileoverview Workspace tab switching — activate a tab and lazily render
  * its heavy panel content.
  */
-import { activateTab } from '@/behavior/tabs.js';
+import { activateTab } from '@/components/tabs';
 import { activeTab } from '@/core/state';
 import { renderWordCloud } from '@/features/wordcloud';
 import { renderDomainChart } from '@/features/domains';

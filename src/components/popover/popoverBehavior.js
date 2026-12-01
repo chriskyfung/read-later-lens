@@ -5,13 +5,16 @@
  * HTML content. It is intentionally outside the modal layer stack
  * (src/utils/dom/layerStack.js): a popover is lightweight and non-blocking,
  * dismissed by Escape or an outside click, and returns focus to its anchor on
- * close. The shell markup is mounted once by src/components/modals.js.
+ * close. The shell markup (`popoverHtml`) lives in ./popover.js; both are
+ * re-exported by the area barrel src/components/popover/index.js.
  *
  * All DOM lookups tolerate missing elements so importing this module before
  * the shell is mounted never throws.
+ *
+ * Re-exported by the public barrel src/utils/dom/index.js for back-compat.
  */
 
-import { on } from './bind.js';
+import { on } from '@/utils/dom/bind.js';
 
 const POPOVER_ID = 'rllPopover';
 const POPOVER_BOX_ID = 'rllPopoverBox';

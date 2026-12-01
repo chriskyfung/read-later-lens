@@ -34,7 +34,7 @@ import {
 } from '@/features/workspace';
 import { linkageGraph } from '@/features/linkage';
 import { loadSettings } from '@/features/linkage/behavior/settingsStorage.js';
-import { mountModals } from '../components/modals.js';
+import { mountModals } from '../components/modals';
 import { registerModalListeners } from './modalListeners.js';
 import { initTrash, registerTrashListeners } from '@/features/trash';
 import {

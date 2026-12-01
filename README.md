@@ -211,7 +211,7 @@ Quick summary of the conventions already established in this repository:
 - **Code style** — JavaScript follows the Prettier config (`.prettierrc`) and passes ESLint with zero warnings (`pnpm lint:fix`, `pnpm format:fix`).
 - **Git hooks** — a pre-commit hook runs lint-staged automatically on every commit (installed via `pnpm install`).
 - **UI language** — end-user-facing copy is currently **Traditional Chinese (zh-TW)**; preserve that unless intentionally changing the localization approach.
-- **Architecture discipline** — keep `src/main.js` as the thin bootstrap composing extracted modules, and preserve the component-markup vs. view-behavior separation (markup helpers in `src/components/`, listener wiring in `src/behavior/`).
+- **Architecture discipline** — keep `src/main.js` as the thin bootstrap composing extracted modules, and preserve the component-markup vs. view-behavior separation (markup helpers in `src/components/`, listener wiring in `src/features/<area>/behavior/` and `src/app/`).
 
 ## License
 
