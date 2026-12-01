@@ -12,7 +12,8 @@
 import { HEADER_IDS } from '../components/constants.js';
 import { applySearch, scheduleSearch } from './search.js';
 import { clearSearch, clearCache } from './actions.js';
-import { syncClearButton, showSearchHelpTooltip, hideSearchHelpTooltip } from './view.js';
+import { syncClearButton } from './view.js';
+import { bindSearchHelpTooltip } from '@/components/tooltip';
 
 /**
  * Attach the search-input (debounced + Enter), quick-reset, and
@@ -53,52 +54,9 @@ export function registerHeaderListeners() {
   // Clear cache button — confirm → freshness gate → wipe → persist/render → toast.
   document.getElementById(HEADER_IDS.clearCacheBtn)?.addEventListener('click', clearCache);
 
-  // Search help button — show tooltip on hover/focus, hide on blur/outside
+  // Search help tooltip — hover/focus/click show, Esc/outside-click dismiss
   const helpBtn = document.getElementById(HEADER_IDS.searchHelpBtn);
-  const tooltip = document.getElementById(HEADER_IDS.searchHelpTooltip);
-
-  let hideTimeout = null;
-
-  const show = () => {
-    clearTimeout(hideTimeout);
-    showSearchHelpTooltip();
-  };
-
-  const hide = () => {
-    hideTimeout = setTimeout(hideSearchHelpTooltip, 150); // small delay for mouse travel
-  };
-
-  // Mouse
-  helpBtn?.addEventListener('mouseenter', show);
-  helpBtn?.addEventListener('mouseleave', hide);
-  tooltip?.addEventListener('mouseenter', show);
-  tooltip?.addEventListener('mouseleave', hide);
-
-  // Keyboard focus
-  helpBtn?.addEventListener('focus', show);
-  helpBtn?.addEventListener('blur', hide);
-
-  // Click toggle (touch / screen readers)
-  const handleHelpClick = (e) => {
-    e.preventDefault();
-    if (tooltip?.classList.contains('hidden')) show();
-    else hide();
-  };
-  helpBtn?.addEventListener('click', handleHelpClick);
-
-  // Escape key to dismiss
-  const onEscape = (e) => {
-    if (e.key === 'Escape') hideSearchHelpTooltip();
-  };
-  document.addEventListener('keydown', onEscape);
-
-  // Click outside to dismiss
-  const onClickOutside = (e) => {
-    if (!helpBtn?.contains(e.target) && !tooltip?.contains(e.target)) {
-      hideSearchHelpTooltip();
-    }
-  };
-  document.addEventListener('mousedown', onClickOutside);
+  const disposeTooltip = bindSearchHelpTooltip({ trigger: helpBtn });
 
   return () => {
     input?.removeEventListener('input', onSearchInput);
@@ -107,15 +65,6 @@ export function registerHeaderListeners() {
     document.getElementById(HEADER_IDS.clearCacheBtn)?.removeEventListener('click', clearCache);
 
     // Tooltip cleanup
-    helpBtn?.removeEventListener('mouseenter', show);
-    helpBtn?.removeEventListener('mouseleave', hide);
-    tooltip?.removeEventListener('mouseenter', show);
-    tooltip?.removeEventListener('mouseleave', hide);
-    helpBtn?.removeEventListener('focus', show);
-    helpBtn?.removeEventListener('blur', hide);
-    helpBtn?.removeEventListener('click', handleHelpClick);
-    document.removeEventListener('keydown', onEscape);
-    document.removeEventListener('mousedown', onClickOutside);
-    clearTimeout(hideTimeout);
+    disposeTooltip();
   };
 }

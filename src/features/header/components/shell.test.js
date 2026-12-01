@@ -38,23 +38,13 @@ describe('mountHeader — markup parity', () => {
     expect(html()).toContain('d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"'); // brand svg
   });
 
-  it('keeps the search input with shortened placeholder, help button and tooltip', () => {
+  it('keeps the search input with shortened placeholder and help button', () => {
     expect(html()).toContain('id="searchInput"');
     expect(html()).toContain('placeholder="搜尋標題、網址、預覽或標籤..."');
     expect(html()).toContain('title="輸入搜尋；Enter 立即搜尋；點擊 ❔ 看完整語法"');
-    expect(html()).toContain('aria-describedby="searchHelpTooltip"');
+    expect(html()).toContain('aria-describedby="rllTooltip"');
     expect(html()).toContain('id="searchHelpBtn"');
     expect(html()).toContain('data-lucide="circle-question-mark"');
-    expect(html()).toContain('id="searchHelpTooltip"');
-    expect(html()).toContain('role="tooltip"');
-    expect(html()).toContain('搜尋語法說明');
-    expect(html()).toContain('關鍵字');
-    expect(html()).toContain('"精確詞組"');
-    expect(html()).toContain('link:網址');
-    expect(html()).toContain('is:fav');
-    expect(html()).toContain('is:♥');
-    expect(html()).toContain('is:q / is:queue');
-    expect(html()).toContain('僅顯示閱讀佇列書籤');
     expect(html()).toContain('data-lucide="search"'); // search svg
   });
 

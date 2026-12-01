@@ -1,0 +1,109 @@
+/** @fileoverview Tooltip behavior — hover/focus/click triggers, no focus steal.
+ *
+ * Positions and reveals a mounted tooltip panel near its trigger, with the
+ * small mouse-travel delay and Escape / outside-click dismissal from the
+ * shared anchored-panel core. Dismissal is armed on show and released on hide,
+ * mirroring the popover's open/close lifecycle. Unlike the popover, this never
+ * steals focus: a tooltip is a description, not a dialog.
+ */
+
+import { positionAnchored, dismissOnOutsideAndEscape } from '@/utils/dom/anchoredPanel.js';
+
+const TOOLTIP_ID = 'rllTooltip';
+const HIDE_DELAY_MS = 150;
+
+let dismissDisposer = null;
+
+function tooltipEl() {
+  return document.getElementById(TOOLTIP_ID);
+}
+
+function releaseDismissal() {
+  if (dismissDisposer) {
+    dismissDisposer();
+    dismissDisposer = null;
+  }
+}
+
+/** Show the tooltip anchored to `trigger`, placed `placement` relative to it. */
+export function showTooltip({ anchor, placement = 'above' } = {}) {
+  const el = tooltipEl();
+  if (!anchor || !el) return;
+
+  releaseDismissal();
+  positionAnchored({ element: el, anchor, placement, align: 'center', gap: 8 });
+  el.classList.remove('hidden');
+
+  // Arm Escape + outside-click dismissal while open.
+  dismissDisposer = dismissOnOutsideAndEscape({
+    panel: tooltipEl,
+    anchor,
+    onDismiss: hideTooltip,
+  });
+}
+
+/** Hide the tooltip, clear its inline position, and release dismissal. */
+export function hideTooltip() {
+  releaseDismissal();
+  const el = tooltipEl();
+  if (!el) return;
+  el.classList.add('hidden');
+  el.style.left = '';
+  el.style.top = '';
+}
+
+/** @returns {boolean} Whether the tooltip is currently visible. */
+export function isTooltipOpen() {
+  const el = tooltipEl();
+  return Boolean(el && !el.classList.contains('hidden'));
+}
+
+/**
+ * Wire hover/focus/click triggers plus Escape/outside-click dismissal.
+ * Returns a disposer that removes exactly the handlers this call added.
+ *
+ * @param {{ trigger: HTMLElement }} opts
+ * @returns {function()} Disposer that removes the tooltip's listeners.
+ */
+export function bindSearchHelpTooltip({ trigger }) {
+  const tooltip = tooltipEl();
+  let hideTimeout = null;
+
+  const show = () => {
+    clearTimeout(hideTimeout);
+    showTooltip({ anchor: trigger, placement: 'above' });
+  };
+
+  const hide = () => {
+    hideTimeout = setTimeout(hideTooltip, HIDE_DELAY_MS);
+  };
+
+  const handleClick = (e) => {
+    e.preventDefault();
+    if (tooltip?.classList.contains('hidden')) show();
+    else hide();
+  };
+
+  // Trigger: hover + focus show, blur hide, click toggles.
+  trigger?.addEventListener('mouseenter', show);
+  trigger?.addEventListener('mouseleave', hide);
+  trigger?.addEventListener('focus', show);
+  trigger?.addEventListener('blur', hide);
+  trigger?.addEventListener('click', handleClick);
+
+  // Tooltip: stay open while mousing over it.
+  tooltip?.addEventListener('mouseenter', show);
+  tooltip?.addEventListener('mouseleave', hide);
+
+  return () => {
+    trigger?.removeEventListener('mouseenter', show);
+    trigger?.removeEventListener('mouseleave', hide);
+    trigger?.removeEventListener('focus', show);
+    trigger?.removeEventListener('blur', hide);
+    trigger?.removeEventListener('click', handleClick);
+    tooltip?.removeEventListener('mouseenter', show);
+    tooltip?.removeEventListener('mouseleave', hide);
+    releaseDismissal();
+    clearTimeout(hideTimeout);
+  };
+}

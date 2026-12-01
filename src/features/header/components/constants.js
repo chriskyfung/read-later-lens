@@ -15,7 +15,6 @@ export const HEADER_IDS = {
   importBtn: 'importBtn',
   fileInput: 'fileInput',
   saveBackBtn: 'saveBackBtn',
-  // Search help tooltip
+  // Search help button
   searchHelpBtn: 'searchHelpBtn',
-  searchHelpTooltip: 'searchHelpTooltip',
 };
