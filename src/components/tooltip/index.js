@@ -1,11 +1,12 @@
 /** @fileoverview Tooltip barrel — stable public surface for the split.
 
-Markup (searchHelpTooltipHtml) and behavior (showTooltip/hideTooltip/
-bindSearchHelpTooltip/isTooltipOpen) live side by side; external importers
-reach through this facade, not into the individual modules.
+Behavior-only primitive (showTooltip/hideTooltip/bindSearchHelpTooltip/
+isTooltipOpen). The tooltip element id defaults to 'rllTooltip' but can be
+parameterized. Markup for the header's search-help tooltip lives in
+src/features/header/components/searchHelpTooltip.js and is mounted by
+src/components/modals.
 */
 
-export { searchHelpTooltipHtml } from './tooltip.js';
 export {
   showTooltip,
   hideTooltip,

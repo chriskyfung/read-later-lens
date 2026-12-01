@@ -1,9 +1,9 @@
-/** @fileoverview Search help tooltip markup — moved out of searchBar.js.
+/** @fileoverview Search help tooltip markup — header feature content.
  *
- * Static cheat-sheet of search operators and syntax tips. Mounted once at the
- * end of <body> (alongside the popover shell in src/components/modals) and
- * shown/hidden by src/components/tooltip/tooltipBehavior.js. Kept as a
- * tooltip (role="tooltip", no focus steal) rather than a dialog.
+ * Static cheat-sheet of search operators and syntax tips for the header search
+ * bar. Mounted once at the end of <body> (composition root: src/components/modals)
+ * and shown/hidden by the reusable tooltip behavior in src/components/tooltip.
+ * Kept as a tooltip (role="tooltip", no focus steal) rather than a dialog.
  */
 
 /** @returns {string} The search help tooltip markup. */

@@ -8,3 +8,4 @@
 
 export { headerHtml, mountHeader } from './shell.js';
 export { HEADER_IDS } from './constants.js';
+export { searchHelpTooltipHtml } from './searchHelpTooltip.js';

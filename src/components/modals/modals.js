@@ -27,7 +27,7 @@ import { duplicateModalHtml } from '@/io/components/duplicateModal.js';
 import { trashModalHtml } from '@/features/trash';
 import { queueModalHtml } from '@/features/readingQueue';
 import { toastHtml } from '../toast';
-import { searchHelpTooltipHtml } from '../tooltip';
+import { searchHelpTooltipHtml } from '@/features/header';
 import { popoverHtml } from '../popover';
 
 /**
