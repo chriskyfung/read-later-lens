@@ -3,7 +3,7 @@
  *
  * A single generic, absolutely-positioned dialog shell that any feature can
  * anchor to a trigger button. Content is injected at open time by
- * src/utils/dom/popover.js. Kept outside the modal layer stack: it is a
+ * src/components/popover/popoverBehavior.js. Kept outside the modal layer stack: it is a
  * lightweight, non-blocking popover (Escape + outside-click dismiss it),
  * distinct from the stacked dialogs mounted by src/components/modals/.
  */

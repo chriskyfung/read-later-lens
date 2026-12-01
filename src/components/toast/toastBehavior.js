@@ -1,12 +1,13 @@
 /**
- * @fileoverview Toast notifications.
+ * @fileoverview Toast notifications — behavior.
  *
  * Shows a transient message for 2.5s. The hide timer is stored as an expando
  * on the toast node (`_hideTimer`) so a repeat call resets it rather than
- * stacking timers; this is the only module-global side effect in
- * src/utils/dom.
+ * stacking timers; this is the only module-global side effect in the toast
+ * area. The shell markup (`toastHtml`) lives in ./toast.js; both are re-exported
+ * by the area barrel src/components/toast/index.js.
  *
- * Re-exported by the public barrel src/utils/dom/index.js.
+ * Re-exported by the public barrel src/utils/dom/index.js for back-compat.
  */
 
 const TOAST_HIDE_MS = 2500;

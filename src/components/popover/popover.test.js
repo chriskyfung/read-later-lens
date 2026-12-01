@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
-/** @fileoverview Tests for the reusable popover behavior (positioning,
- * outside-click and Escape dismissal, focus return). */
+/**
+ * @fileoverview Tests for the reusable popover behavior (positioning,
+ * outside-click and Escape dismissal, focus return).
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { openPopover, closePopover, togglePopover, isPopoverOpen } from './popover.js';
-import { popoverHtml } from '@/components/popover';
+import { openPopover, closePopover, togglePopover, isPopoverOpen } from './popoverBehavior.js';
+import { popoverHtml } from './popover.js';
 
 beforeEach(() => {
   document.body.insertAdjacentHTML('beforeend', popoverHtml());

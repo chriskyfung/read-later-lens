@@ -1,7 +1,7 @@
 /**
  * @fileoverview Linkage settings popover controller — DOM wiring only.
  *
- * Opens the reusable popover (src/utils/dom/popover.js) anchored to the
+ * Opens the reusable popover (src/components/popover/popoverBehavior.js) anchored to the
  * settings button in the linkage toolbar, fills it with the settings form
  * (src/features/linkage/components/settingsForm.js), and applies or resets the
  * settings through callbacks supplied by the workspace wiring layer. Never

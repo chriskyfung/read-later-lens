@@ -40,7 +40,7 @@ import {
 } from './focus.js';
 import { escapeHtml as escapeHtmlFromEscape, safeUrl as safeUrlFromEscape } from './escape.js';
 import { on as onFromBind } from './bind.js';
-import { showToast as showToastFromToast } from './toast.js';
+import { showToast as showToastFromToast } from '@/components/toast';
 
 function setupDom({ onClick } = {}) {
   const classes = new Set(['translate-y-20', 'opacity-0']);

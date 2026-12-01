@@ -2,7 +2,8 @@
  * @fileoverview Notification toast — presentational markup only.
  *
  * Extracted byte-for-byte from the original monolith (index.html toast block).
- * Behavior lives in src/utils/dom/ (showToast).
+ * Behavior lives in ./toastBehavior.js (showToast); both are re-exported by
+ * the area barrel src/components/toast/index.js.
  */
 
 /** @returns {string} The toast markup. */
