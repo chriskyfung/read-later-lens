@@ -3,7 +3,7 @@
  */
 export { initWorkspaceActions, getDeps } from './deps.js';
 export { switchTab } from './tabActions.js';
-export { zoomIn, zoomOut, resetZoom, applyWeighting } from './graphActions.js';
+export { zoomIn, zoomOut, resetZoom } from './graphActions.js';
 export {
   deleteBookmark,
   toggleFavoriteBookmark,

@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+
+/** @fileoverview Tests for the reusable popover behavior (positioning,
+ * outside-click and Escape dismissal, focus return). */
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { openPopover, closePopover, togglePopover, isPopoverOpen } from './popover.js';
+import { popoverHtml } from '@/components/popover';
+
+beforeEach(() => {
+  document.body.insertAdjacentHTML('beforeend', popoverHtml());
+});
+
+afterEach(() => {
+  closePopover();
+  const el = document.getElementById('rllPopover');
+  if (el) el.remove();
+  document.removeEventListener('click', () => {});
+  document.removeEventListener('keydown', () => {});
+});
+
+function anchorButton(id = 'anchor') {
+  const btn = document.createElement('button');
+  btn.id = id;
+  btn.style.position = 'absolute';
+  btn.style.left = '100px';
+  btn.style.top = '100px';
+  document.body.appendChild(btn);
+  return btn;
+}
+
+describe('popover open / close', () => {
+  it('shows the popover with injected content and title', () => {
+    const anchor = anchorButton();
+    const opened = openPopover({
+      anchor,
+      content: '<span id="pc">hello</span>',
+      title: 'Settings',
+    });
+    expect(opened).toBe(true);
+    expect(isPopoverOpen()).toBe(true);
+    const el = document.getElementById('rllPopover');
+    expect(el.classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('pc').textContent).toBe('hello');
+    expect(document.getElementById('rllPopoverTitle').textContent).toBe('Settings');
+  });
+
+  it('hides the popover and returns false when already closed', () => {
+    expect(isPopoverOpen()).toBe(false);
+    expect(closePopover()).toBeUndefined();
+    expect(isPopoverOpen()).toBe(false);
+  });
+
+  it('is a no-op open when the shell is not mounted', () => {
+    const el = document.getElementById('rllPopover');
+    el.remove();
+    expect(openPopover({ anchor: anchorButton() })).toBe(false);
+  });
+});
+
+describe('popover dismissal', () => {
+  it('closes on outside click', () => {
+    const anchor = anchorButton();
+    openPopover({ anchor, content: 'x' });
+    document.body.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    expect(isPopoverOpen()).toBe(false);
+  });
+
+  it('does not close on a click inside the popover', () => {
+    const anchor = anchorButton();
+    openPopover({ anchor, content: '<button id="in">in</button>' });
+    document.getElementById('in').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    expect(isPopoverOpen()).toBe(true);
+  });
+
+  it('does not close on a click on the anchor', () => {
+    const anchor = anchorButton();
+    openPopover({ anchor, content: 'x' });
+    anchor.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    expect(isPopoverOpen()).toBe(true);
+  });
+
+  it('closes on Escape', () => {
+    const anchor = anchorButton();
+    openPopover({ anchor, content: 'x' });
+    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(isPopoverOpen()).toBe(false);
+  });
+
+  it('ignores non-Escape keys', () => {
+    const anchor = anchorButton();
+    openPopover({ anchor, content: 'x' });
+    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(isPopoverOpen()).toBe(true);
+  });
+});
+
+describe('togglePopover', () => {
+  it('opens then closes on repeated toggles', () => {
+    const anchor = anchorButton();
+    expect(togglePopover({ anchor, content: 'x' })).toBe(true);
+    expect(isPopoverOpen()).toBe(true);
+    expect(togglePopover({ anchor })).toBe(false);
+    expect(isPopoverOpen()).toBe(false);
+  });
+});
+
+describe('positioning guard', () => {
+  it('does not throw when the anchor has no layout (zero rect)', () => {
+    const anchor = document.createElement('button');
+    document.body.appendChild(anchor);
+    expect(() => openPopover({ anchor, content: 'x' })).not.toThrow();
+    expect(isPopoverOpen()).toBe(true);
+  });
+});

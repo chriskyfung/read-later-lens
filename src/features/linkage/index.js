@@ -53,6 +53,8 @@ export {
   prepareFocusedTopology,
   renderConceptLinkageGraph,
   setLinkageWeighting,
+  setLinkageSettings,
+  resetLinkageSettings,
   zoomGraphBy,
   fitAllNodes,
   resetGraphZoom,

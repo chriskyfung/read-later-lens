@@ -26,9 +26,12 @@ import { duplicateModalHtml } from '@/io/components/duplicateModal.js';
 import { trashModalHtml } from '@/features/trash';
 import { queueModalHtml } from '@/features/readingQueue';
 import { toastHtml } from './toast';
+import { popoverHtml } from './popover';
 
 /**
  * Append all overlay markup to the end of <body> (monolith order preserved).
+ * The reusable popover shell is mounted last so it sits atop page content
+ * without joining the modal layer stack.
  */
 export function mountModals() {
   document.body.insertAdjacentHTML(
@@ -40,6 +43,7 @@ export function mountModals() {
       duplicateModalHtml() +
       trashModalHtml() +
       queueModalHtml() +
-      toastHtml(),
+      toastHtml() +
+      popoverHtml(),
   );
 }

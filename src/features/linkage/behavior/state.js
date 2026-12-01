@@ -1,3 +1,5 @@
+import { createDefaultSettings } from './settings.js';
+
 /**
  * @fileoverview Module-private state for the concept-linkage graph view.
  *
@@ -11,9 +13,8 @@
  * selections, so they are stored here too.
  *
  * `weighting` is the graph's scoring mode ('tf' | 'tfidf'), set by the panel
- * checkbox. Session-scoped like everything else in this file: this app has
- * no UI-preference persistence layer (IndexedDB holds bookmarks only), so
- * the toggle resets to 'tf' on reload.
+ * checkbox and now persisted as part of the linkage settings in localStorage
+ * (see settingsStorage.js), so it survives reloads.
  *
  * State is created by `createGraphState()` so the `LinkageGraph` class can
  * own its own instance instead of reaching into shared module-global state.
@@ -36,7 +37,8 @@
  * @property {{ cancel: () => void }|null} pendingTopologyTimer Deferred Frame
  *   B handle returned by `afterPaint` (see ./linkage/scene.js); `cancel()`
  *   stops both the rAF and the inner macrotask stage.
- * @property {'tf'|'tfidf'} weighting Link scoring mode (panel checkbox).
+ * @property {import('./settings.js').LinkageSettings} settings Live linkage
+ *   view settings (max nodes, stroke width, label chars, threshold, weighting, labels).
  */
 
 /**
@@ -57,7 +59,7 @@ export function createGraphState() {
     pendingFocusCenter: false,
     renderGeneration: 0,
     pendingTopologyTimer: null,
-    weighting: 'tf',
+    settings: createDefaultSettings(),
   };
 }
 

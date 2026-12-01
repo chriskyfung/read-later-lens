@@ -198,6 +198,10 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('data-lucide="maximize"'); // fit-all-nodes control icon
     expect(html()).toContain('id="d3GraphCanvas"');
     expect(html()).toContain('min-h-112.5');
+    // Linkage settings button opens the reusable popover.
+    expect(html()).toContain('id="linkageSettingsBtn"');
+    expect(html()).toContain('title="關聯圖設定"');
+    expect(html()).toContain('data-lucide="sliders-horizontal"');
   });
 
   it('keeps the fixed D3 tooltip with its field ids', () => {

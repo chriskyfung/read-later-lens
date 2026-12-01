@@ -32,6 +32,8 @@ import {
   initWorkspaceActions,
   registerWorkspaceListeners,
 } from '@/features/workspace';
+import { linkageGraph } from '@/features/linkage';
+import { loadSettings } from '@/features/linkage/behavior/settingsStorage.js';
 import { mountModals } from '../components/modals.js';
 import { registerModalListeners } from './modalListeners.js';
 import { initTrash, registerTrashListeners } from '@/features/trash';
@@ -53,6 +55,7 @@ import {
   X,
   Heart,
   SquareBookmark,
+  SlidersHorizontal,
   Search,
   FileInput,
   FileOutput,
@@ -77,6 +80,9 @@ async function boot() {
   mountSidebar();
   mountWorkspace();
   mountModals();
+  // Hydrate persisted linkage view settings before the first render so the
+  // graph opens with the user's last-chosen density and styling.
+  linkageGraph.hydrateSettings(loadSettings());
   createIcons({
     icons: {
       CircleQuestionMark,
@@ -89,6 +95,7 @@ async function boot() {
       X,
       Heart,
       SquareBookmark,
+      SlidersHorizontal,
       Search,
       FileInput,
       FileOutput,
