@@ -108,7 +108,7 @@ function latinKeyFor(word) {
  * edge-trimmed) substring of the source text, so the word-cloud
  * click-to-search round-trip keeps working against the plain substring
  * matcher in `src/core/filters.js`. The lemma is only ever an internal
- * grouping key; it must never reach the DOM (see `wordcloud.js`).
+ * grouping key; it must never reach the DOM (see `wordcloud/index.js`).
  *
  * @param {string} text
  * @returns {{ key: string, display: string, count: number }[]}
@@ -160,7 +160,7 @@ export function extractKeywordTerms(text) {
  *   `segmentCjkWords`.
  *
  * Callers without `Intl.Segmenter` fall back to `tokenizeFrequency`
- * (see `wordcloud.js`).
+ * (see `wordcloud/index.js`).
  *
  * @param {string} text
  * @param {string} lang 'en' (default) | 'zh' | 'ja'

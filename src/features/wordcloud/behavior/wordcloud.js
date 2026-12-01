@@ -19,11 +19,41 @@ import { setSearchQuery } from '@/core/state';
 import { setSearchInputValue } from '@/features/header';
 import { activateTab } from '@/components/tabs';
 import { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from '../components';
+import { loadSettings, saveSettings } from './settingsStorage.js';
+import { clampSettings, modeLabelText } from './settings.js';
 
 let deps = { render: () => {} };
+/** Persisted user preference (default 'auto'); session-only if localStorage unavailable. */
+let settings = loadSettings();
+let weightingWired = false;
+let weightingSelect = null;
 
 export function initWordCloud(injectedDeps) {
   deps = { ...deps, ...injectedDeps };
+  settings = loadSettings();
+  wireWeighting();
+}
+
+/** Wire the weighting select once; re-applies the saved value on every render. */
+function wireWeighting() {
+  if (weightingWired) return;
+  weightingSelect = document.getElementById('wordCloudWeighting');
+  // Guard for test/jsdom stubs that lack the real DOM API.
+  if (!weightingSelect || typeof weightingSelect.addEventListener !== 'function') {
+    return;
+  }
+  weightingSelect.value = settings.weighting;
+  weightingSelect.addEventListener('change', (event) => {
+    settings = clampSettings({ weighting: event.target.value });
+    saveSettings(settings);
+    renderWordCloud();
+  });
+  weightingWired = true;
+}
+
+/** Reflect the current setting on the select (idempotent). */
+function syncWeightingSelect() {
+  if (weightingSelect) weightingSelect.value = settings.weighting;
 }
 
 /**
@@ -37,10 +67,14 @@ export function initWordCloud(injectedDeps) {
  */
 export async function renderWordCloud() {
   const container = document.getElementById('wordCloudContainer');
+  const labelEl = document.getElementById('wordCloudModeLabel');
 
   // Show a loading state immediately so the UI never freezes while the
   // worker extracts terms across thousands of bookmarks.
   container.innerHTML = '<span class="text-slate-500 text-xs">正在分析關鍵字…</span>';
+
+  // Reflect the user's persisted weighting choice on the select.
+  syncWeightingSelect();
 
   // The filtered list is expensive (relevance scoring, sorting) — compute
   // once per render rather than once per check.
@@ -50,10 +84,13 @@ export async function renderWordCloud() {
     // Off-main-thread: extraction + aggregation in the Web Worker.
     // Falls back to synchronous computation if Workers are unavailable
     // or the worker errors — rendering never breaks.
-    const items = await wordCloudFrequenciesAsync(filtered);
+    const { items, mode } = await wordCloudFrequenciesAsync(filtered, {
+      weighting: settings.weighting,
+    });
 
     if (items.length === 0) {
       container.innerHTML = wordCloudEmptyStateHtml();
+      if (labelEl) labelEl.textContent = '';
       return;
     }
 
@@ -72,6 +109,8 @@ export async function renderWordCloud() {
       };
       container.appendChild(item);
     });
+
+    if (labelEl) labelEl.textContent = modeLabelText(mode);
   } catch (err) {
     // `wordCloudFrequenciesAsync` already falls back to sync computation,
     // so this is only for unexpected errors. Render nothing to avoid a

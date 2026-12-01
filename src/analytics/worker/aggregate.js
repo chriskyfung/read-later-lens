@@ -1,7 +1,7 @@
 /**
  * @fileoverview Worker-scoped frequency aggregation for the word cloud.
  *
- * Mirrors the aggregation logic in `src/analytics/wordcloud.js` but operates
+ * Mirrors the aggregation logic in `src/analytics/wordcloud/frequency.js` but operates
  * on serialized bookmark DTOs (plain objects) instead of live BookmarkRecord
  * instances. Stateless per call — no WeakMap, no cross-call memoization.
  *
@@ -20,7 +20,7 @@ import { simpleStem } from './constants.js';
 import { aggregateEntries } from '../core/ranking.js';
 
 /**
- * Per-document gate for the worker. Mirrors `gating()` in wordcloud.js but
+ * Per-document gate for the worker. Mirrors `gating()` in wordcloud/terms.js but
  * uses the worker's own engine state.
  *
  * @returns {{ path: 'engine'|'legacy', segmenting: boolean }}
@@ -116,7 +116,7 @@ function tokenizeFrequency(text) {
  * @param {'auto'|'tf'|'tfidf'} [weighting='auto']
  * @returns {{ entries: Array<{ word: string, count: number, score: number }>, mode: 'tf'|'tfidf' }} entries
  *   sorted desc by score (== count under TF), capped at 60. `mode` is the
- *   resolved weighting after auto-blend guards. Mirrors wordcloud.js exactly.
+ *   resolved weighting after auto-blend guards. Mirrors wordcloud/frequency.js exactly.
  */
 export function computeWordCloudFrequencies(list, weighting = 'auto') {
   const gate = workerGate();

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { BASE_EN, CLOUD_EN, CJK_STOPWORDS, JA_STOPWORDS, cjkStopsetFor } from './stopwords.js';
 import { bookmarkTokenFreq } from '../similarity.js';
-import { wordCloudFrequencies } from '../wordcloud.js';
+import { wordCloudFrequencies } from '../wordcloud/index.js';
 
 describe('stopwords', () => {
   it('keeps the cloud list byte-identical to the monolith (CLOUD_EN)', () => {
@@ -29,7 +29,8 @@ describe('stopword split — scorer vs cloud', () => {
     const doc = { id: 'x', title: 'time management', article_preview: '' };
     const freq = bookmarkTokenFreq(doc);
     expect(freq.get('time')).toBe(1);
-    const cloud = new Map(wordCloudFrequencies([{ ...doc }]));
+    const { entries } = wordCloudFrequencies([{ ...doc }]);
+    const cloud = new Map(entries.map((e) => [e.word, e.count]));
     expect(cloud.has('time')).toBe(false);
     expect(cloud.get('management')).toBe(1);
   });

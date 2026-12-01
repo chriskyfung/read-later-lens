@@ -7,7 +7,7 @@ import {
   documentLanguage,
 } from './keywords.js';
 import * as keywordsModule from './keywords.js';
-import { wordCloudFrequencies } from './wordcloud.js';
+import { wordCloudFrequencies } from './wordcloud/index.js';
 
 // The engine is lazy: every test in this file needs it loaded first, which is
 // exactly the contract the word-cloud view relies on. The un-loaded fallback
@@ -107,8 +107,10 @@ describe('wordCloudFrequencies memo', () => {
       const narrowed = wordCloudFrequencies([docs[1]]);
       expect(spy).not.toHaveBeenCalled();
       expect(narrowed).not.toEqual(both);
-      expect(new Map(narrowed).get('climate')).toBe(1);
-      expect(new Map(narrowed).get('machine')).toBeUndefined();
+      expect(new Map(narrowed.entries.map((e) => [e.word, e.count])).get('climate')).toBe(1);
+      expect(
+        new Map(narrowed.entries.map((e) => [e.word, e.count])).get('machine'),
+      ).toBeUndefined();
     } finally {
       spy.mockRestore();
     }
@@ -142,13 +144,13 @@ describe('wordCloudFrequencies memo', () => {
     const first = wordCloudFrequencies([
       { id: '1', title: 'Machine Learning', article_preview: '' },
     ]);
-    expect(new Map(first).get('machine learning')).toBe(1);
+    expect(new Map(first.entries.map((e) => [e.word, e.count])).get('machine learning')).toBe(1);
 
     // Same id, completely different document.
     const second = wordCloudFrequencies([
       { id: '1', title: 'Climate Change Reports', article_preview: '' },
     ]);
-    const map = new Map(second);
+    const map = new Map(second.entries.map((e) => [e.word, e.count]));
     expect(map.get('machine learning')).toBeUndefined();
     expect(map.get('climate')).toBe(1);
   });

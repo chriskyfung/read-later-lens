@@ -16,7 +16,7 @@
  * applied in `keywords.js`). Unlike the lazily chunked `compromise` engine,
  * nothing here needs a loading state — when the runtime lacks the API (or
  * the locale's dictionary), callers fall back to the legacy tokenizer
- * (`tokenize.js`; see `wordcloud.js`).
+ * (`tokenize.js`; see `wordcloud/index.js`).
  *
  * Latin/ASCII runs inside CJK text (e.g. 'AI' in 'AI與人工智慧') come back
  * as plain words so the caller can route them into the same lemma namespace
