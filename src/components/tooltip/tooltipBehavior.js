@@ -1,21 +1,23 @@
 /** @fileoverview Tooltip behavior — hover/focus/click triggers, no focus steal.
  *
- * Positions and reveals a mounted tooltip panel near its trigger, with the
- * small mouse-travel delay and Escape / outside-click dismissal from the
- * shared anchored-panel core. Dismissal is armed on show and released on hide,
- * mirroring the popover's open/close lifecycle. Unlike the popover, this never
- * steals focus: a tooltip is a description, not a dialog.
+ * Reusable primitive: positions and reveals a mounted tooltip panel near its
+ * trigger, with the small mouse-travel delay and Escape / outside-click
+ * dismissal from the shared anchored-panel core. Dismissal is armed on show
+ * and released on hide, mirroring the popover's open/close lifecycle. Unlike
+ * the popover, this never steals focus: a tooltip is a description, not a
+ * dialog. The tooltip element id defaults to 'rllTooltip' but can be
+ * parameterized so one behavior module can serve any tooltip panel.
  */
 
 import { positionAnchored, dismissOnOutsideAndEscape } from '@/utils/dom/anchoredPanel.js';
 
-const TOOLTIP_ID = 'rllTooltip';
+const DEFAULT_TOOLTIP_ID = 'rllTooltip';
 const HIDE_DELAY_MS = 150;
 
 let dismissDisposer = null;
 
-function tooltipEl() {
-  return document.getElementById(TOOLTIP_ID);
+function tooltipEl(tooltipId = DEFAULT_TOOLTIP_ID) {
+  return document.getElementById(tooltipId);
 }
 
 function releaseDismissal() {
@@ -26,8 +28,8 @@ function releaseDismissal() {
 }
 
 /** Show the tooltip anchored to `trigger`, placed `placement` relative to it. */
-export function showTooltip({ anchor, placement = 'above' } = {}) {
-  const el = tooltipEl();
+export function showTooltip({ anchor, placement = 'above', tooltipId = DEFAULT_TOOLTIP_ID } = {}) {
+  const el = tooltipEl(tooltipId);
   if (!anchor || !el) return;
 
   releaseDismissal();
@@ -36,16 +38,16 @@ export function showTooltip({ anchor, placement = 'above' } = {}) {
 
   // Arm Escape + outside-click dismissal while open.
   dismissDisposer = dismissOnOutsideAndEscape({
-    panel: tooltipEl,
+    panel: () => tooltipEl(tooltipId),
     anchor,
-    onDismiss: hideTooltip,
+    onDismiss: () => hideTooltip({ tooltipId }),
   });
 }
 
 /** Hide the tooltip, clear its inline position, and release dismissal. */
-export function hideTooltip() {
+export function hideTooltip({ tooltipId = DEFAULT_TOOLTIP_ID } = {}) {
   releaseDismissal();
-  const el = tooltipEl();
+  const el = tooltipEl(tooltipId);
   if (!el) return;
   el.classList.add('hidden');
   el.style.left = '';
@@ -53,8 +55,8 @@ export function hideTooltip() {
 }
 
 /** @returns {boolean} Whether the tooltip is currently visible. */
-export function isTooltipOpen() {
-  const el = tooltipEl();
+export function isTooltipOpen({ tooltipId = DEFAULT_TOOLTIP_ID } = {}) {
+  const el = tooltipEl(tooltipId);
   return Boolean(el && !el.classList.contains('hidden'));
 }
 
@@ -62,20 +64,20 @@ export function isTooltipOpen() {
  * Wire hover/focus/click triggers plus Escape/outside-click dismissal.
  * Returns a disposer that removes exactly the handlers this call added.
  *
- * @param {{ trigger: HTMLElement }} opts
+ * @param {{ trigger: HTMLElement, tooltipId?: string }} opts
  * @returns {function()} Disposer that removes the tooltip's listeners.
  */
-export function bindSearchHelpTooltip({ trigger }) {
-  const tooltip = tooltipEl();
+export function bindSearchHelpTooltip({ trigger, tooltipId = DEFAULT_TOOLTIP_ID }) {
+  const tooltip = tooltipEl(tooltipId);
   let hideTimeout = null;
 
   const show = () => {
     clearTimeout(hideTimeout);
-    showTooltip({ anchor: trigger, placement: 'above' });
+    showTooltip({ anchor: trigger, placement: 'above', tooltipId });
   };
 
   const hide = () => {
-    hideTimeout = setTimeout(hideTooltip, HIDE_DELAY_MS);
+    hideTimeout = setTimeout(() => hideTooltip({ tooltipId }), HIDE_DELAY_MS);
   };
 
   const handleClick = (e) => {

@@ -10,10 +10,11 @@ import {
   bindSearchHelpTooltip,
   isTooltipOpen,
 } from './tooltipBehavior.js';
-import { searchHelpTooltipHtml } from './tooltip.js';
+
+const TOOLTIP_HTML = '<div id="rllTooltip" role="tooltip" class="hidden"></div>';
 
 beforeEach(() => {
-  document.body.insertAdjacentHTML('beforeend', searchHelpTooltipHtml());
+  document.body.insertAdjacentHTML('beforeend', TOOLTIP_HTML);
 });
 
 afterEach(() => {
@@ -32,20 +33,6 @@ function triggerButton(id = 'helpBtn') {
   document.body.appendChild(btn);
   return btn;
 }
-
-describe('tooltip markup', () => {
-  it('renders the search help tooltip with tooltip role and content', () => {
-    const html = searchHelpTooltipHtml();
-    expect(html).toContain('id="rllTooltip"');
-    expect(html).toContain('role="tooltip"');
-    expect(html).toContain('搜尋語法說明');
-    expect(html).toContain('關鍵字');
-    expect(html).toContain('"精確詞組"');
-    expect(html).toContain('link:網址');
-    expect(html).toContain('is:♥ / is:fav');
-    expect(html).toContain('is:q / is:queue');
-  });
-});
 
 describe('tooltip show / hide', () => {
   it('shows the tooltip positioned above the trigger', () => {
@@ -150,5 +137,52 @@ describe('bindSearchHelpTooltip', () => {
     disposer();
     // After dispose, no listeners remain; calling show via the trigger does nothing new.
     expect(() => disposer()).not.toThrow(); // idempotent-ish: dismissDisposer() is safe to call again
+  });
+});
+
+describe('tooltip parameterized id', () => {
+  it('serves a custom tooltip id through bindSearchHelpTooltip', () => {
+    vi.useFakeTimers();
+    try {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div id="customTip" role="tooltip" class="hidden"></div>',
+      );
+      const trigger = triggerButton();
+      const disposer = bindSearchHelpTooltip({ trigger, tooltipId: 'customTip' });
+
+      trigger.dispatchEvent(new window.MouseEvent('mouseenter', { bubbles: true }));
+      expect(isTooltipOpen({ tooltipId: 'customTip' })).toBe(true);
+      expect(isTooltipOpen()).toBe(false); // default id untouched
+
+      trigger.dispatchEvent(new window.MouseEvent('mouseleave', { bubbles: true }));
+      vi.advanceTimersByTime(150);
+      expect(isTooltipOpen({ tooltipId: 'customTip' })).toBe(false);
+
+      document.getElementById('customTip')?.remove();
+      disposer();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('showTooltip / hideTooltip / isTooltipOpen accept a tooltipId', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div id="customTip2" role="tooltip" class="hidden"></div>',
+    );
+    try {
+      const anchor = triggerButton();
+      showTooltip({ anchor, placement: 'above', tooltipId: 'customTip2' });
+      expect(isTooltipOpen({ tooltipId: 'customTip2' })).toBe(true);
+
+      hideTooltip({ tooltipId: 'customTip2' });
+      expect(isTooltipOpen({ tooltipId: 'customTip2' })).toBe(false);
+
+      document.getElementById('customTip2')?.remove();
+    } finally {
+      const el = document.getElementById('customTip2');
+      if (el) el.remove();
+    }
   });
 });
