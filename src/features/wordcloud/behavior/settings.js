@@ -62,3 +62,16 @@ export function modeLabelText(mode) {
     }[mode] || ''
   );
 }
+
+/**
+ * Immediate label shown while the worker is computing, before the resolved
+ * mode is known. `auto` cannot display its resolved mode until the worker
+ * returns (small/flat corpora fall back to tf), so it renders a pending
+ * state instead; `tf`/`tfidf` pass straight through to `modeLabelText`.
+ * @param {'auto'|'tf'|'tfidf'} weighting
+ * @returns {string}
+ */
+export function pendingModeLabel(weighting) {
+  if (weighting === 'auto') return '自動判斷中…';
+  return modeLabelText(weighting);
+}

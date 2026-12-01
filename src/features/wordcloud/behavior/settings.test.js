@@ -8,6 +8,7 @@ import {
   WEIGHTING_OPTIONS,
   weightingLabel,
   modeLabelText,
+  pendingModeLabel,
 } from './settings.js';
 
 describe('clampSettings', () => {
@@ -65,5 +66,22 @@ describe('modeLabelText', () => {
     expect(modeLabelText('tf')).toBe('依出現次數排序');
     expect(modeLabelText('tfidf')).toBe('已降低常見詞權重');
     expect(modeLabelText('bogus')).toBe('');
+  });
+});
+
+describe('pendingModeLabel', () => {
+  it('shows a pending state for auto until the worker resolves', () => {
+    expect(pendingModeLabel('auto')).toBe('自動判斷中…');
+  });
+
+  it('passes tf and tfidf straight through to modeLabelText', () => {
+    expect(pendingModeLabel('tf')).toBe(modeLabelText('tf'));
+    expect(pendingModeLabel('tfidf')).toBe(modeLabelText('tfidf'));
+    expect(pendingModeLabel('tf')).toBe('依出現次數排序');
+    expect(pendingModeLabel('tfidf')).toBe('已降低常見詞權重');
+  });
+
+  it('yields empty string for an invalid weighting', () => {
+    expect(pendingModeLabel('bogus')).toBe('');
   });
 });

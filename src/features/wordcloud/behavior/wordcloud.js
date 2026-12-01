@@ -20,7 +20,7 @@ import { setSearchInputValue } from '@/features/header';
 import { activateTab } from '@/components/tabs';
 import { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from '../components';
 import { loadSettings, saveSettings } from './settingsStorage.js';
-import { clampSettings, modeLabelText } from './settings.js';
+import { clampSettings, modeLabelText, pendingModeLabel } from './settings.js';
 
 let deps = { render: () => {} };
 /** Persisted user preference (default 'auto'); session-only if localStorage unavailable. */
@@ -76,6 +76,11 @@ export async function renderWordCloud() {
   // Reflect the user's persisted weighting choice on the select.
   syncWeightingSelect();
 
+  // Show the resolved-mode label immediately so users are not left waiting
+  // on the slow worker. `auto` renders a pending state until the worker
+  // returns its true resolved mode (see `pendingModeLabel`).
+  if (labelEl) labelEl.textContent = pendingModeLabel(settings.weighting);
+
   // The filtered list is expensive (relevance scoring, sorting) — compute
   // once per render rather than once per check.
   const filtered = getFilteredBookmarks();
@@ -114,7 +119,9 @@ export async function renderWordCloud() {
   } catch (err) {
     // `wordCloudFrequenciesAsync` already falls back to sync computation,
     // so this is only for unexpected errors. Render nothing to avoid a
-    // half-updated UI; the next renderAll() will retry.
+    // half-updated UI; the next renderAll() will retry. Clear any pending
+    // label so "自動判斷中…" never sticks after a failure.
+    if (labelEl) labelEl.textContent = '';
     console.error('Word cloud render failed:', err);
   }
 }
