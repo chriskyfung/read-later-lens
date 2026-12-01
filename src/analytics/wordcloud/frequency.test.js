@@ -7,7 +7,7 @@
  * Original location: tests/analytics.test.js (wordcloud).
  */
 import { describe, it, expect } from 'vitest';
-import { wordCloudFrequencies, wordCloudItems } from './wordcloud.js';
+import { wordCloudFrequencies, wordCloudItems } from './frequency.js';
 
 describe('wordCloudFrequencies', () => {
   it('aggregates and sorts desc by score, capped at 60 (default auto)', () => {
