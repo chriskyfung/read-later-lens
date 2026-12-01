@@ -19,7 +19,9 @@ let wordCloudWorker = null;
 /** @returns {Worker} The shared worker instance, creating it on first call. */
 function getWordCloudWorker() {
   if (!wordCloudWorker) {
-    wordCloudWorker = new Worker(new URL('./worker/index.js', import.meta.url), { type: 'module' });
+    wordCloudWorker = new Worker(new URL('../worker/index.js', import.meta.url), {
+      type: 'module',
+    });
   }
   return wordCloudWorker;
 }
