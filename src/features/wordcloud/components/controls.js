@@ -18,7 +18,7 @@ export function wordCloudControlsHtml(settings) {
       }>${opt.label}</option>`,
   ).join('');
   return `
-    <div class="word-cloud-controls mb-3 flex flex-wrap items-center justify-between gap-3 text-xs border-b border-slate-700/60 pb-2">
+    <div class="word-cloud-controls flex flex-wrap items-center gap-3 text-xs">
       <div class="flex items-center gap-2">
         <label class="text-slate-300" for="wordCloudWeighting">排序依據</label>
         <select
