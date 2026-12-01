@@ -12,3 +12,4 @@ export * from './detectLanguage.js';
 export * from './segmentZh.js';
 export * from './tokenize.js';
 export * from './scoring.js';
+export * from './ranking.js';

@@ -40,6 +40,7 @@ import {
   documentLanguage,
 } from './keywords.js';
 import { segmentationAvailable } from './core/segmentZh.js';
+import { aggregateEntries } from './core/ranking.js';
 
 /**
  * Per-record memo of the extracted terms, keyed on the bookmark object itself.
@@ -184,119 +185,66 @@ function termsFor(b) {
 }
 
 /**
- * Aggregate one document's terms into the running maps.
- *
- * @param {{ lemmas: Map<string, {count: number,
- *   surfaces: Map<string, number>}>, plain: Map<string, number> }} acc
- * @param {import('../../core/model/BookmarkRecord.js').BookmarkRecord} b
- */
-function accumulate(acc, b) {
-  const { mode, terms } = termsFor(b);
-  if (mode === 'grouped') {
-    for (const { key, display, count } of terms) {
-      let group = acc.lemmas.get(key);
-      if (!group) {
-        group = { count: 0, surfaces: new Map() };
-        acc.lemmas.set(key, group);
-      }
-      group.count += count;
-      group.surfaces.set(display, (group.surfaces.get(display) || 0) + count);
-    }
-  } else {
-    for (const [t, n] of terms) {
-      acc.plain.set(t, (acc.plain.get(t) || 0) + n);
-    }
-  }
-}
-
-/**
- * Most frequent surface form of a lemma group; ties break to the first-seen
- * surface so the choice is stable across renders.
- *
- * @param {Map<string, number>} surfaces
- * @returns {string}
- */
-function displayFor(surfaces) {
-  let best = '';
-  let bestCount = -1;
-  for (const [surface, count] of surfaces) {
-    if (count > bestCount) {
-      best = surface;
-      bestCount = count;
-    }
-  }
-  return best;
-}
-
-/**
- * Memo of the aggregated result, keyed on the filtered list's record serials.
+ * Memo of the aggregated result, keyed on the filtered list's record serials
+ * and the active weighting, so a toggle never serves a stale aggregate.
  *
  * The aggregation itself is cheap next to extraction, but it runs on every
  * `renderAll` even when nothing that feeds it changed (tab away and back,
  * selection-only updates). The key carries the active path too, so an engine
  * arriving never serves a legacy aggregate.
  *
- * @type {{ key: string, entries: Array<[string, number]> } | null}
+ * @type {{ key: string, entries: Array<[string, number]>, mode: string } | null}
  */
 let aggregateMemo = null;
 
 /** @param {import('../../core/model/BookmarkRecord.js').BookmarkRecord[]} list */
-function aggregateKey(list) {
+/** @param {'auto'|'tf'|'tfidf'} weighting */
+function aggregateKey(list, weighting) {
   const gate = gating();
   // Each record's serial carries its grouping mode too: a chunk failure
   // flips CJK documents from 'grouped' to 'plain' WITHOUT changing
   // gate.path (both are 'legacy'), and a mode-blind key would serve the
-  // pre-failure aggregate with the stale terms.
-  return `${gate.path}|${list.map((b) => `${serialOf(b)}:${modeFor(documentLanguage(b), gate)}`).join(',')}`;
+  // pre-failure aggregate with the stale terms. The weighting string is
+  // part of the key so a toggle never serves a stale aggregate.
+  return `${gate.path}|${weighting}|${list.map((b) => `${serialOf(b)}:${modeFor(documentLanguage(b), gate)}`).join(',')}`;
 }
 
 /**
  * @param {import('../../core/model/BookmarkRecord.js').BookmarkRecord[]} list
- * @returns {Array<[string, number]>} sorted desc by count, capped at 60.
- *   The term is the display form (a verbatim substring of the source text).
+ * @param {{ weighting?: 'auto'|'tf'|'tfidf' }} options
+ * @returns {{ entries: Array<{ word: string, count: number, score: number }>, mode: 'tf'|'tfidf' }} entries
+ *   sorted desc by score (== count under TF), capped at 60. The term is the
+ *   display form (a verbatim substring of the source text). `mode` is the
+ *   resolved weighting after auto-blend guards.
  */
-export function wordCloudFrequencies(list) {
-  const key = aggregateKey(list);
-  if (aggregateMemo && aggregateMemo.key === key) return aggregateMemo.entries.slice();
-
-  const acc = { lemmas: new Map(), plain: new Map() };
-
-  for (const b of list) {
-    accumulate(acc, b);
+export function wordCloudFrequencies(list, options = {}) {
+  const weighting = options.weighting ?? 'auto';
+  const key = aggregateKey(list, weighting);
+  if (aggregateMemo && aggregateMemo.key === key) {
+    return { entries: aggregateMemo.entries.slice(), mode: aggregateMemo.mode };
   }
 
-  // One row per display form, across BOTH namespaces. An English document
-  // contributes lemma groups while a CJK document contributes plain tokens,
-  // so a Latin word that occurs in both ('ai', 'google') would otherwise
-  // render twice with its count split between the two rows (#51 regression).
-  // Merging on the (lowercased) display keeps the click-to-search contract:
-  // the surviving label is still a verbatim substring of some source text.
-  const merged = new Map();
-  for (const [display, count] of [
-    ...[...acc.lemmas].map(([, group]) => [displayFor(group.surfaces), group.count]),
-    ...acc.plain,
-  ]) {
-    const word = display.toLowerCase();
-    merged.set(word, (merged.get(word) || 0) + count);
-  }
+  const docEntries = list.map((b) => termsFor(b));
+  const { entries, mode } = aggregateEntries(docEntries, weighting);
+  // entries: [{ word, count, score }] sorted desc by score, capped 60.
+  // The label keeps the verbatim word + raw count; score drives order + size.
 
-  const entries = [...merged].sort((a, b) => b[1] - a[1]);
-
-  aggregateMemo = { key, entries: entries.slice(0, 60) };
-  return aggregateMemo.entries.slice();
+  aggregateMemo = { key, entries: entries.slice(), mode };
+  return { entries: aggregateMemo.entries.slice(), mode: aggregateMemo.mode };
 }
 
 /**
- * @param {Array<[string, number]>} sorted
+ * @param {Array<{ word: string, count: number, score: number }>} entries
+ *   sorted desc by score
  * @returns {{ word: string, count: number, sizeRatio: number }[]}
  */
-export function wordCloudItems(sorted) {
-  if (sorted.length === 0) return [];
-  const maxCount = sorted[0][1];
-  return sorted.map(([word, count]) => ({
+export function wordCloudItems(entries) {
+  if (entries.length === 0) return [];
+  const maxScore = entries[0].score;
+  return entries.map(({ word, count, score }) => ({
     word,
     count,
-    sizeRatio: 0.75 + (count / maxCount) * 1.5,
+    sizeRatio: 0.75 + (score / maxScore) * 1.5,
   }));
 }
 
@@ -344,13 +292,16 @@ function serializeForWorker(list) {
  * unavailable or the worker errors, so rendering never breaks.
  *
  * @param {import('../../core/model/BookmarkRecord.js').BookmarkRecord[]} list
- * @returns {Promise<Array<{ word: string, count: number, sizeRatio: number }>>}
+ * @param {{ weighting?: 'auto'|'tf'|'tfidf' }} options
+ * @returns {Promise<{ items: Array<{ word: string, count: number, sizeRatio: number }>, mode: 'tf'|'tfidf' }>}
  */
-export function wordCloudFrequenciesAsync(list) {
+export function wordCloudFrequenciesAsync(list, options = {}) {
   return new Promise((resolve) => {
+    const weighting = options.weighting ?? 'auto';
     if (typeof Worker === 'undefined') {
       // No Worker support — fall back to synchronous computation.
-      resolve(wordCloudItems(wordCloudFrequencies(list)));
+      const { entries, mode } = wordCloudFrequencies(list, { weighting });
+      resolve({ items: wordCloudItems(entries), mode });
       return;
     }
 
@@ -358,21 +309,25 @@ export function wordCloudFrequenciesAsync(list) {
     const channel = new MessageChannel();
 
     channel.port1.onmessage = (event) => {
-      const { items, error } = event.data || {};
+      const { items, error, mode } = event.data || {};
       channel.port1.close();
       if (error || !items) {
         // Fall back to synchronous computation on worker error.
-        resolve(wordCloudItems(wordCloudFrequencies(list)));
+        const { entries, mode: syncMode } = wordCloudFrequencies(list, { weighting });
+        resolve({ items: wordCloudItems(entries), mode: syncMode });
         return;
       }
-      resolve(items);
+      resolve({ items, mode });
     };
     channel.port1.onmessageerror = () => {
       channel.port1.close();
-      resolve(wordCloudItems(wordCloudFrequencies(list)));
+      const { entries, mode: syncMode } = wordCloudFrequencies(list, { weighting });
+      resolve({ items: wordCloudItems(entries), mode: syncMode });
     };
 
     const requestId = `wc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    worker.postMessage({ requestId, bookmarks: serializeForWorker(list) }, [channel.port2]);
+    worker.postMessage({ requestId, bookmarks: serializeForWorker(list), weighting }, [
+      channel.port2,
+    ]);
   });
 }
