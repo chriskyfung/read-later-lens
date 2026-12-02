@@ -4,3 +4,4 @@
 
 export { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from './item.js';
 export { panelWordcloudHtml } from './panel.js';
+export { wordCloudControlsHtml } from './controls.js';

@@ -1,7 +1,7 @@
 /**
  * @fileoverview Worker-scoped frequency aggregation for the word cloud.
  *
- * Mirrors the aggregation logic in `src/analytics/wordcloud.js` but operates
+ * Mirrors the aggregation logic in `src/analytics/wordcloud/frequency.js` but operates
  * on serialized bookmark DTOs (plain objects) instead of live BookmarkRecord
  * instances. Stateless per call — no WeakMap, no cross-call memoization.
  *
@@ -17,14 +17,10 @@ import {
 } from './extract.js';
 import { segmentationAvailable } from '../core/segmentZh.js';
 import { simpleStem } from './constants.js';
-
-/** @type {Map<string, { count: number, surfaces: Map<string, number> }>} */
-let lemmas;
-/** @type {Map<string, number>} */
-let plain;
+import { aggregateEntries } from '../core/ranking.js';
 
 /**
- * Per-document gate for the worker. Mirrors `gating()` in wordcloud.js but
+ * Per-document gate for the worker. Mirrors `gating()` in wordcloud/terms.js but
  * uses the worker's own engine state.
  *
  * @returns {{ path: 'engine'|'legacy', segmenting: boolean }}
@@ -114,89 +110,33 @@ function tokenizeFrequency(text) {
 }
 
 /**
- * Aggregate one document's terms into the running maps.
- *
- * @param {{ mode: 'grouped'|'plain', terms: object[] }} entry
- */
-function accumulate(entry) {
-  if (entry.mode === 'grouped') {
-    for (const { key, display, count } of entry.terms) {
-      let group = lemmas.get(key);
-      if (!group) {
-        group = { count: 0, surfaces: new Map() };
-        lemmas.set(key, group);
-      }
-      group.count += count;
-      group.surfaces.set(display, (group.surfaces.get(display) || 0) + count);
-    }
-  } else {
-    for (const [t, n] of entry.terms) {
-      plain.set(t, (plain.get(t) || 0) + n);
-    }
-  }
-}
-
-/**
- * Most frequent surface form of a lemma group; ties break to first-seen.
- *
- * @param {Map<string, number>} surfaces
- * @returns {string}
- */
-function displayFor(surfaces) {
-  let best = '';
-  let bestCount = -1;
-  for (const [surface, count] of surfaces) {
-    if (count > bestCount) {
-      best = surface;
-      bestCount = count;
-    }
-  }
-  return best;
-}
-
-/**
  * Compute word-cloud frequencies for a list of serialized bookmark DTOs.
  *
  * @param {Array<{ id: string|number, title: string, article_preview: string, detected_language: string }>} list
- * @returns {Array<[string, number]>} sorted desc by count, capped at 60.
+ * @param {'auto'|'tf'|'tfidf'} [weighting='auto']
+ * @returns {{ entries: Array<{ word: string, count: number, score: number }>, mode: 'tf'|'tfidf' }} entries
+ *   sorted desc by score (== count under TF), capped at 60. `mode` is the
+ *   resolved weighting after auto-blend guards. Mirrors wordcloud/frequency.js exactly.
  */
-export function computeWordCloudFrequencies(list) {
-  lemmas = new Map();
-  plain = new Map();
-
+export function computeWordCloudFrequencies(list, weighting = 'auto') {
   const gate = workerGate();
-
-  for (const b of list) {
-    const entry = termsFor(b, gate);
-    accumulate(entry);
-  }
-
-  // Merge lemma groups and plain terms on display form, same as main thread.
-  const merged = new Map();
-  for (const [display, count] of [
-    ...[...lemmas].map(([, group]) => [displayFor(group.surfaces), group.count]),
-    ...plain,
-  ]) {
-    const word = display.toLowerCase();
-    merged.set(word, (merged.get(word) || 0) + count);
-  }
-
-  const entries = [...merged].sort((a, b) => b[1] - a[1]);
-  return entries.slice(0, 60);
+  const docEntries = list.map((b) => termsFor(b, gate));
+  return aggregateEntries(docEntries, weighting);
 }
 
 /**
  * Compute size ratios for display.
  *
- * @param {Array<[string, number]>} sorted
+ * @param {Array<{ word: string, count: number, score: number }>} entries
+ *   sorted desc by score
  * @returns {{ word: string, count: number, sizeRatio: number }[]}
  */
-export function computeWordCloudItems(sorted) {
-  if (sorted.length === 0) return [];
-  const maxCount = sorted[0][1];
-  return sorted.map(([word, count]) => ({
+export function computeWordCloudItems(entries) {
+  if (entries.length === 0) return [];
+  const maxScore = entries[0].score;
+  return entries.map(({ word, count, score }) => ({
     word,
     count,
-    sizeRatio: 0.75 + (count / maxCount) * 1.5,
+    sizeRatio: 0.75 + (score / maxScore) * 1.5,
   }));
 }

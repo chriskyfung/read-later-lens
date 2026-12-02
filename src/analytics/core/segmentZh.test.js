@@ -81,10 +81,11 @@ describe('word cloud English plain path (engine never loaded)', () => {
     // With the splitter present this is the observable behaviour change:
     // ICU keeps the contraction whole, the stopword policy drops it —
     // where the legacy tokenizer split it and kept a phantom 'don'.
-    const { wordCloudFrequencies } = await import('../wordcloud.js');
+    const { wordCloudFrequencies } = await import('../wordcloud/index.js');
     const keywords = await import('../keywords.js');
     expect(keywords.keywordsReady()).toBe(false); // no chunk requested
-    const map = new Map(wordCloudFrequencies([EN_DOC]));
+    const { entries } = wordCloudFrequencies([EN_DOC]);
+    const map = new Map(entries.map((e) => [e.word, e.count]));
     expect(map.get('don')).toBeUndefined();
     expect(map.get('stop')).toBe(1);
     expect(map.get('state')).toBe(1);
@@ -109,10 +110,11 @@ describe('word cloud English plain path (engine never loaded)', () => {
         configurable: true,
       });
       const { segmentationAvailable: available } = await import('./segmentZh.js');
-      const { wordCloudFrequencies } = await import('../wordcloud.js');
+      const { wordCloudFrequencies } = await import('../wordcloud/index.js');
       expect(available('en')).toBe(false);
 
-      const map = new Map(wordCloudFrequencies([EN_DOC]));
+      const { entries } = wordCloudFrequencies([EN_DOC]);
+      const map = new Map(entries.map((e) => [e.word, e.count]));
       // Legacy output: apostrophe stripped → phantom 'don' kept, hyphens gone.
       expect(map.get('don')).toBe(1);
       expect(map.get('stop')).toBe(1);

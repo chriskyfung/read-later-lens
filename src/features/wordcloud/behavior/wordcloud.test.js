@@ -142,6 +142,28 @@ describe('renderWordCloud', () => {
       '<span class="text-slate-500 text-xs">尚無文字資料可分析</span>',
     );
   });
+
+  it('renders the resolved ranking mode label', async () => {
+    setBookmarks([
+      {
+        id: '1',
+        title: 'apple pie',
+        url: 'https://a.com/x',
+        article_preview: 'pie text',
+        content: '',
+        instapaper_url: 'https://www.instapaper.com/read/1',
+        detected_language: 'en',
+        tags: [],
+        source_file_id: 'f1',
+        source_file_name: 'a.csv',
+      },
+    ]);
+    // A single bookmark is a tiny corpus, so auto resolves to tf.
+    await renderWordCloud();
+    const label = els.wordCloudModeLabel;
+    expect(label).toBeTruthy();
+    expect(label.textContent).toBe('依出現次數排序');
+  });
 });
 
 // The lazy engine-load tests were removed: engine loading now happens inside

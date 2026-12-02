@@ -16,7 +16,7 @@ import { preloadWorkerEngine } from './extract.js';
 /* global self */
 
 self.onmessage = async (event) => {
-  const { requestId, bookmarks } = event.data || {};
+  const { requestId, bookmarks, weighting } = event.data || {};
   /** @type {MessagePort} */
   const replyPort = event.ports[0];
 
@@ -39,9 +39,9 @@ self.onmessage = async (event) => {
   }
 
   try {
-    const sorted = computeWordCloudFrequencies(bookmarks);
-    const items = computeWordCloudItems(sorted);
-    replyPort.postMessage({ requestId, items, error: null });
+    const { entries, mode } = computeWordCloudFrequencies(bookmarks, weighting);
+    const items = computeWordCloudItems(entries);
+    replyPort.postMessage({ requestId, items, mode, error: null });
   } catch (err) {
     console.error('Worker: word cloud computation failed:', err);
     replyPort.postMessage({

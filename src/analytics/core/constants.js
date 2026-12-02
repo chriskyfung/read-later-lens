@@ -43,3 +43,13 @@ export const MIN_AUTO_N = 20;
 export const MIN_IDF_SPREAD = 1.0;
 /** Steepness of the auto-blend lambda sigmoid. */
 export const AUTO_K = 4.0;
+
+/* ---- Word-cloud TF-IDF thresholds ---- */
+
+/** Minimum document frequency for a term to rank under TF-IDF.
+ *
+ * A term appearing in a single document gets the maximum IDF, which would
+ * let one stray word dominate the cloud. Requiring df >= MIN_DF keeps the
+ * "miracle niche" signal while excluding hapax noise.
+ */
+export const MIN_DF = 2;

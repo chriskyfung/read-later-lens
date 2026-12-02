@@ -11,10 +11,13 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 
 vi.mock('./aggregate.js', () => ({
-  computeWordCloudFrequencies: vi.fn(() => [
-    ['apple', 3],
-    ['banana', 2],
-  ]),
+  computeWordCloudFrequencies: vi.fn(() => ({
+    entries: [
+      { word: 'apple', count: 3, score: 3 },
+      { word: 'banana', count: 2, score: 2 },
+    ],
+    mode: 'tf',
+  })),
   computeWordCloudItems: vi.fn(() => [
     { word: 'apple', count: 3, sizeRatio: 2.25 },
     { word: 'banana', count: 2, sizeRatio: 1.5 },
@@ -56,10 +59,13 @@ beforeEach(() => {
   computeWordCloudItems.mockClear();
   preloadWorkerEngine.mockClear();
 
-  computeWordCloudFrequencies.mockReturnValue([
-    ['apple', 3],
-    ['banana', 2],
-  ]);
+  computeWordCloudFrequencies.mockReturnValue({
+    entries: [
+      { word: 'apple', count: 3, score: 3 },
+      { word: 'banana', count: 2, score: 2 },
+    ],
+    mode: 'tf',
+  });
   computeWordCloudItems.mockReturnValue([
     { word: 'apple', count: 3, sizeRatio: 2.25 },
     { word: 'banana', count: 2, sizeRatio: 1.5 },
@@ -120,13 +126,15 @@ describe('worker message handler protocol', () => {
     const call = replyPort.postMessage.mock.calls[0][0];
     expect(call.requestId).toBe('req-2');
     expect(call.error).toBeNull();
+    expect(call.mode).toBe('tf');
     expect(call.items).toEqual([
       { word: 'apple', count: 3, sizeRatio: 2.25 },
       { word: 'banana', count: 2, sizeRatio: 1.5 },
     ]);
-    expect(computeWordCloudFrequencies).toHaveBeenCalledWith([
-      { id: '1', detected_language: 'en' },
-    ]);
+    expect(computeWordCloudFrequencies).toHaveBeenCalledWith(
+      [{ id: '1', detected_language: 'en' }],
+      undefined,
+    );
   });
 
   it('preloads the engine only when English bookmarks are present', async () => {
