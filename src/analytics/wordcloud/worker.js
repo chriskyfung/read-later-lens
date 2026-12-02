@@ -31,7 +31,7 @@ function getWordCloudWorker() {
  * Only the fields needed for extraction are included, keeping the payload
  * small (~500 bytes/bookmark).
  *
- * @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord[]} list
+ * @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord[]} list
  * @returns {Array<{ id: string|number, title: string, article_preview: string, detected_language: string }>}
  */
 function serializeForWorker(list) {
@@ -50,7 +50,7 @@ function serializeForWorker(list) {
  * Falls back to the synchronous `wordCloudFrequencies` if Workers are
  * unavailable or the worker errors, so rendering never breaks.
  *
- * @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord[]} list
+ * @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord[]} list
  * @param {{ weighting?: 'auto'|'tf'|'tfidf' }} options
  * @returns {Promise<{ items: Array<{ word: string, count: number, sizeRatio: number }>, mode: 'tf'|'tfidf' }>}
  */

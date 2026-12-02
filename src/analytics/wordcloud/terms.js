@@ -28,7 +28,7 @@ const recordSerial = new WeakMap();
 let nextSerial = 1;
 
 /**
- * @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord} b
+ * @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord} b
  * @returns {number} the record's serial, assigned on first sight
  */
 export function serialOf(b) {
@@ -81,7 +81,7 @@ export function modeFor(lang, gate) {
  * mode — the mode can flip without a path change, so the cache compares it
  * explicitly.
  *
- * @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord} b
+ * @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord} b
  * @returns {{ mode: 'grouped'|'plain', terms: object[] }} `grouped`:
  *   `{ key, display, count }[]`; `plain`: `[term, count][]` surface entries.
  */

@@ -25,7 +25,7 @@ import { documentLanguage } from '../keywords.js';
  */
 let aggregateMemo = null;
 
-/** @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord[]} list */
+/** @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord[]} list */
 /** @param {'auto'|'tf'|'tfidf'} weighting */
 function aggregateKey(list, weighting) {
   const gate = gating();
@@ -38,7 +38,7 @@ function aggregateKey(list, weighting) {
 }
 
 /**
- * @param {import('../../../core/model/BookmarkRecord.js').BookmarkRecord[]} list
+ * @param {import('@/core/model/BookmarkRecord.js').BookmarkRecord[]} list
  * @param {{ weighting?: 'auto'|'tf'|'tfidf' }} options
  * @returns {{ entries: Array<{ word: string, count: number, score: number }>, mode: 'tf'|'tfidf' }} entries
  *   sorted desc by score (== count under TF), capped at 60. The term is the
