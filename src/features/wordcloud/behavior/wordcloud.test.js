@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll } from 'vitest';
-import { renderWordCloud, initWordCloud } from './wordcloud.js';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { renderWordCloud, initWordCloud, resolveWarmLevel, warmWordCloud } from './wordcloud.js';
 import { setBookmarks, setSearchQuery, searchQuery, activeTab } from '@/core/state';
 import { loadKeywordsEngine } from '@/analytics/keywords.js';
 
@@ -169,3 +169,138 @@ describe('renderWordCloud', () => {
 // The lazy engine-load tests were removed: engine loading now happens inside
 // the Web Worker, not on the main thread. Worker-level engine lifecycle is
 // covered by src/analytics/worker/index.test.js.
+
+describe('resolveWarmLevel', () => {
+  const originalLocation = globalThis.location;
+  const originalWindow = globalThis.window;
+
+  afterEach(() => {
+    globalThis.location = originalLocation;
+    globalThis.window = originalWindow;
+  });
+
+  it('defaults to full when no override is present', () => {
+    delete globalThis.location;
+    globalThis.window = {};
+    expect(resolveWarmLevel()).toBe('full');
+  });
+
+  it('honors the ?warmup=level1 query param', () => {
+    globalThis.location = { href: 'http://localhost/?warmup=level1' };
+    globalThis.window = {};
+    expect(resolveWarmLevel()).toBe('engine-only');
+  });
+
+  it('honors the ?warmup=level2 query param', () => {
+    globalThis.location = { href: 'http://localhost/?warmup=level2' };
+    globalThis.window = {};
+    expect(resolveWarmLevel()).toBe('full');
+  });
+
+  it('honors the ?warmup=off query param', () => {
+    globalThis.location = { href: 'http://localhost/?warmup=off' };
+    globalThis.window = {};
+    expect(resolveWarmLevel()).toBe('off');
+  });
+
+  it('honors the localStorage override', () => {
+    delete globalThis.location;
+    globalThis.window = { localStorage: { getItem: () => 'level1' } };
+    expect(resolveWarmLevel()).toBe('engine-only');
+  });
+
+  it('lets the query param win over localStorage', () => {
+    globalThis.location = { href: 'http://localhost/?warmup=off' };
+    globalThis.window = { localStorage: { getItem: () => 'level2' } };
+    expect(resolveWarmLevel()).toBe('off');
+  });
+});
+
+describe('renderWordCloud fast-path', () => {
+  it('skips re-rendering when container and corpus key are unchanged', async () => {
+    // Reset render state so the first render in this test is a genuine miss.
+    initWordCloud({ render: () => {} });
+    created.length = 0;
+    await renderWordCloud();
+    const firstRenderSpanCount = created.length;
+    expect(firstRenderSpanCount).toBeGreaterThan(0);
+
+    // Same bookmarks + same weighting: fast-path must skip all work.
+    await renderWordCloud();
+    expect(created.length).toBe(firstRenderSpanCount);
+  });
+});
+
+describe('renderWordCloud view cache', () => {
+  const bookmarkA = {
+    id: 'vc-a',
+    title: 'apple pie',
+    url: 'https://a.com',
+    article_preview: 'pie',
+    content: '',
+    instapaper_url: '',
+    detected_language: 'en',
+    tags: [],
+    source_file_id: 'f1',
+    source_file_name: 'a.csv',
+  };
+  const bookmarkB = {
+    id: 'vc-b',
+    title: 'orange tart',
+    url: 'https://b.com',
+    article_preview: 'tart',
+    content: '',
+    instapaper_url: '',
+    detected_language: 'en',
+    tags: [],
+    source_file_id: 'f1',
+    source_file_name: 'b.csv',
+  };
+
+  it('re-renders a previously cached corpus synchronously from cache', async () => {
+    // Render A -> cached.
+    setBookmarks([bookmarkA]);
+    created.length = 0;
+    await renderWordCloud();
+    const aFirst = created[0].innerText;
+    expect(aFirst).not.toBe('');
+
+    // Render B -> different key, cache miss (re-computes).
+    setBookmarks([bookmarkB]);
+    created.length = 0;
+    await renderWordCloud();
+
+    // Back to A -> view-cache hit, re-render A's items synchronously.
+    setBookmarks([bookmarkA]);
+    created.length = 0;
+    await renderWordCloud();
+    expect(created.length).toBeGreaterThan(0);
+    expect(created[0].innerText).toBe(aFirst);
+    expect(created[0].innerText).toBe(aFirst);
+  });
+});
+
+describe('warmWordCloud', () => {
+  it('skips silently when there are no bookmarks', () => {
+    setBookmarks([]);
+    expect(() => warmWordCloud()).not.toThrow();
+  });
+
+  it('does not throw when bookmarks are present at the default level', async () => {
+    setBookmarks([
+      {
+        id: 'warm-1',
+        title: 'apple pie',
+        url: 'https://a.com',
+        article_preview: 'pie',
+        content: '',
+        instapaper_url: '',
+        detected_language: 'en',
+        tags: [],
+        source_file_id: 'f1',
+        source_file_name: 'a.csv',
+      },
+    ]);
+    expect(() => warmWordCloud()).not.toThrow();
+  });
+});
