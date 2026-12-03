@@ -3,7 +3,9 @@
  *
  * Mirrors the aggregation logic in `src/analytics/wordcloud/frequency.js` but operates
  * on serialized bookmark DTOs (plain objects) instead of live BookmarkRecord
- * instances. Stateless per call — no WeakMap, no cross-call memoization.
+ * instances. Per-bookmark terms are memoized in a bounded LRU `termsCache`
+ * (max 10_000 entries) so repeated renders reuse extraction instead of
+ * re-parsing every document.
  *
  * Input:  Array<{ id, title, article_preview, detected_language, ... }>
  * Output: Array<[word, count]> sorted desc, capped at 60.
@@ -18,6 +20,19 @@ import {
 import { segmentationAvailable } from '../core/segmentZh.js';
 import { simpleStem } from './constants.js';
 import { aggregateEntries } from '../core/ranking.js';
+
+/** Max number of per-bookmark term entries held in the worker LRU cache. */
+const TERMS_CACHE_LIMIT = 10_000;
+
+/**
+ * Per-bookmark term cache, keyed by bookmark `id`. A hit is only served when
+ * `title`, `article_preview`, `detected_language`, the engine `path`, and the
+ * grouping `mode` all match verbatim — so a re-import that reuses an `id` with
+ * updated text is never served stale terms.
+ *
+ * @type {Map<string, { title: string, preview: string, lang: string, path: 'engine'|'legacy', mode: 'grouped'|'plain', terms: unknown[] }>}
+ */
+const termsCache = new Map();
 
 /**
  * Per-document gate for the worker. Mirrors `gating()` in wordcloud/terms.js but
@@ -48,17 +63,11 @@ function modeFor(lang, gate) {
 }
 
 /**
- * Text source for frequency analysis: bookmark title + plain-text preview.
- *
- * @param {{ title?: string, article_preview?: string }} b
- * @returns {string}
- */
-function bookmarkText(b) {
-  return (b.title || '') + ' ' + (b.article_preview || '');
-}
-
-/**
- * Terms for one bookmark DTO. No memoization — computed fresh each call.
+ * Terms for one bookmark DTO, memoized per bookmark id in `termsCache`.
+ * A cache hit is served only when `title`, `article_preview`,
+ * `detected_language`, the engine `path`, and the grouping `mode` all match
+ * verbatim, so a re-import that reuses an `id` with updated text is never
+ * served stale terms.
  *
  * @param {{ id: string|number, title: string, article_preview: string, detected_language: string }} b
  * @param {{ path: 'engine'|'legacy', segmenting: boolean }} gate
@@ -67,18 +76,46 @@ function bookmarkText(b) {
 function termsFor(b, gate) {
   const lang = b.detected_language;
   const mode = modeFor(lang, gate);
+  const title = b.title || '';
+  const preview = b.article_preview || '';
+  // Only bookmarks with a stable, non-empty id can be memoized.
+  const cacheKey = b.id != null && b.id !== '' ? String(b.id) : null;
 
+  if (cacheKey) {
+    const cached = termsCache.get(cacheKey);
+    if (
+      cached &&
+      cached.title === title &&
+      cached.preview === preview &&
+      cached.lang === lang &&
+      cached.path === gate.path &&
+      cached.mode === mode
+    ) {
+      // Refresh LRU recency: delete and re-set moves the entry to the end.
+      termsCache.delete(cacheKey);
+      termsCache.set(cacheKey, cached);
+      return { mode, terms: cached.terms };
+    }
+  }
+
+  const text = `${title} ${preview}`;
   let terms;
   if (mode === 'grouped') {
-    terms =
-      lang === 'en'
-        ? extractKeywordTerms(bookmarkText(b))
-        : extractCjkKeywordTerms(bookmarkText(b), lang);
+    terms = lang === 'en' ? extractKeywordTerms(text) : extractCjkKeywordTerms(text, lang);
   } else {
     terms =
       lang === 'en' && segmentationAvailable('en')
-        ? extractPlainEnglishTerms(bookmarkText(b))
-        : [...tokenizeFrequency(bookmarkText(b))];
+        ? extractPlainEnglishTerms(text)
+        : [...tokenizeFrequency(text)];
+  }
+
+  if (cacheKey) {
+    if (termsCache.size >= TERMS_CACHE_LIMIT) {
+      // Evict the oldest (first-inserted) entry to keep the cache bounded.
+      const oldestKey = termsCache.keys().next().value;
+      termsCache.delete(oldestKey);
+    }
+    termsCache.set(cacheKey, { title, preview, lang, path: gate.path, mode, terms });
   }
   return { mode, terms };
 }
@@ -121,7 +158,8 @@ function tokenizeFrequency(text) {
 export function computeWordCloudFrequencies(list, weighting = 'auto') {
   const gate = workerGate();
   const docEntries = list.map((b) => termsFor(b, gate));
-  return aggregateEntries(docEntries, weighting);
+  const { entries, mode } = aggregateEntries(docEntries, weighting);
+  return { entries, mode, enginePath: gate.path };
 }
 
 /**

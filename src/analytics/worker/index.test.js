@@ -17,6 +17,7 @@ vi.mock('./aggregate.js', () => ({
       { word: 'banana', count: 2, score: 2 },
     ],
     mode: 'tf',
+    enginePath: 'legacy',
   })),
   computeWordCloudItems: vi.fn(() => [
     { word: 'apple', count: 3, sizeRatio: 2.25 },
@@ -65,6 +66,7 @@ beforeEach(() => {
       { word: 'banana', count: 2, score: 2 },
     ],
     mode: 'tf',
+    enginePath: 'legacy',
   });
   computeWordCloudItems.mockReturnValue([
     { word: 'apple', count: 3, sizeRatio: 2.25 },
@@ -127,6 +129,7 @@ describe('worker message handler protocol', () => {
     expect(call.requestId).toBe('req-2');
     expect(call.error).toBeNull();
     expect(call.mode).toBe('tf');
+    expect(call.enginePath).toBe('legacy');
     expect(call.items).toEqual([
       { word: 'apple', count: 3, sizeRatio: 2.25 },
       { word: 'banana', count: 2, sizeRatio: 1.5 },
@@ -155,7 +158,37 @@ describe('worker message handler protocol', () => {
     expect(preloadWorkerEngine).not.toHaveBeenCalled();
   });
 
-  it('responds with an error when computation throws', async () => {
+  it('handles a warmup message with preloadEngine without a reply port', async () => {
+    await self.onmessage({
+      data: { type: 'warmup', preloadEngine: true },
+      ports: [],
+    });
+    await vi.waitFor(() => expect(preloadWorkerEngine).toHaveBeenCalledTimes(1));
+    // No reply port is required for warmup: nothing is posted back.
+    expect(replyPort.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('handles a warmup message with preloadEngine false without calling preload', async () => {
+    preloadWorkerEngine.mockClear();
+    await self.onmessage({
+      data: { type: 'warmup', preloadEngine: false },
+      ports: [],
+    });
+    await vi.waitFor(() => {});
+    expect(preloadWorkerEngine).not.toHaveBeenCalled();
+    expect(replyPort.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('does not post a reply for a warmup message even when a port is transferred', async () => {
+    await self.onmessage({
+      data: { type: 'warmup', preloadEngine: true },
+      ports: [replyPort],
+    });
+    await vi.waitFor(() => expect(preloadWorkerEngine).toHaveBeenCalled());
+    expect(replyPort.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('responds with items for a valid request', async () => {
     computeWordCloudFrequencies.mockImplementation(() => {
       throw new Error('boom');
     });
