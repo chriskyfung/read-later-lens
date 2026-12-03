@@ -9,7 +9,7 @@ import * as state from '../core/state';
 import { loadState } from '../core/persistence';
 import { showToast } from '../utils/dom';
 import { initDomains } from '@/features/domains';
-import { initWordCloud } from '@/features/wordcloud';
+import { initWordCloud, warmWordCloud } from '@/features/wordcloud';
 import { initBookmarks, renderBookmarkCards } from '@/features/bookmarks';
 import { initReadingQueue } from '@/features/readingQueue';
 import { renderAll } from './shell.js';
@@ -155,12 +155,13 @@ async function boot() {
   }
   renderAll();
 
-  // Pre-warm the keyword engine during idle time so the word cloud tab opens
-  // without waiting for the compromise chunk to download. Skipped silently in
+  // Pre-warm the word cloud during idle time so the tab opens without waiting
+  // for the Web Worker or the compromise chunk to download. Falls back to the
+  // main-thread engine when Workers are unavailable. Skipped silently in
   // environments without requestIdleCallback (tests, older browsers).
   if (typeof requestIdleCallback !== 'undefined') {
     requestIdleCallback(() => {
-      import('@/analytics/engine.js').then(({ preloadEngine }) => preloadEngine());
+      warmWordCloud();
     });
   }
 }

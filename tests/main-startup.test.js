@@ -312,6 +312,11 @@ it('loads one module entry without a global bridge or inline action handlers', (
   checkSources(new URL('src/', root));
 });
 
+it('warms the word cloud via requestIdleCallback instead of main-thread preloadEngine', async () => {
+  await start();
+  expect(requestIdleCallbackMock).toHaveBeenCalledTimes(1);
+});
+
 it('bundles D3 from the dependency instead of a runtime CDN', () => {
   const root = new URL('../', import.meta.url);
   const html = readFileSync(new URL('index.html', root), 'utf8');
@@ -358,6 +363,10 @@ vi.mock('../src/utils/dom', async (importOriginal) => ({
   ...(await importOriginal()),
   showToast: vi.fn(),
 }));
+
+const requestIdleCallbackMock = vi.hoisted(() =>
+  vi.fn((cb) => (typeof cb === 'function' ? cb() : undefined)),
+);
 
 let els;
 let mounts;
@@ -469,6 +478,9 @@ beforeEach(async () => {
         )
         .map(([, el]) => el),
   });
+  // requestIdleCallback drives the idle word-cloud warm-up; invoke synchronously
+  // so the callback runs within boot() and is observable after start().
+  vi.stubGlobal('requestIdleCallback', requestIdleCallbackMock);
   const store = await import('../src/core/persistence');
   store.loadState.mockReset().mockResolvedValue(false);
   store.getStorageUsage.mockReset().mockResolvedValue({ usageKB: 2, limitMB: 50 });
