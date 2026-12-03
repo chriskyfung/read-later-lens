@@ -13,6 +13,7 @@ export {
   wordCloudFrequencies,
   wordCloudItems,
   wordCloudFrequenciesAsync,
+  warmWordCloudWorker,
 } from './wordcloud/index.js';
 export {
   loadKeywordsEngine,
