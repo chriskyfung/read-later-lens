@@ -21,7 +21,7 @@ export function bookmarkCardClass(isSelected) {
     isSelected
       ? 'border-indigo-500 ring-1 ring-indigo-500'
       : 'border-slate-700/80 hover:border-slate-600'
-  } rounded-xl p-4 flex flex-col justify-between transition duration-200 shadow-md group relative cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500`;
+  } min-w-0 rounded-xl p-4 flex flex-col justify-between transition duration-200 shadow-md group relative cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500`;
 }
 
 /**
@@ -115,29 +115,29 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
               </div>
 
               <!-- Card Actions Footer -->
-            <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <button class="open-similarity-btn hover:text-indigo-300 flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition">
+            <div class="pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button class="open-similarity-btn hover:text-indigo-300 shrink-0 whitespace-nowrap flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition">
                   <i class="size-3" data-lucide="orbit"></i> 相似
                 </button>
-                <button class="open-linkage-btn hover:text-indigo-300 flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition" title="在概念關聯圖中檢視">
+                <button class="open-linkage-btn hover:text-indigo-300 shrink-0 whitespace-nowrap flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition" title="在概念關聯圖中檢視">
                   <i class="size-3" data-lucide="graph-star"></i> 關聯
                 </button>
-                <button class="add-queue-btn hover:text-amber-300 flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition" data-add-queue="${escapeHtml(b.id)}" title="${queued ? '移出閱讀佇列' : '加入閱讀佇列'}">
+                <button class="add-queue-btn hover:text-amber-300 shrink-0 whitespace-nowrap flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition" data-add-queue="${escapeHtml(b.id)}" title="${queued ? '移出閱讀佇列' : '加入閱讀佇列'}">
                   <i class="size-3" data-lucide="${queued ? 'circle-minus' : 'circle-plus'}"></i>
                   <span>${queued ? '移出佇列' : '加入佇列'}</span>
                 </button>
               </div>
 
-              <div class="flex items-center gap-1">
-                <a href="${escapeHtml(safeUrl(b.url))}" target="_blank" title="前往原始網站" class="text-slate-400 hover:text-slate-100 p-1">
+              <div class="flex flex-wrap items-center gap-1">
+                <a href="${escapeHtml(safeUrl(b.url))}" target="_blank" title="前往原始網站" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-slate-100 p-1">
                   <i class="size-4" data-lucide="external-link"></i>
                 </a>
-                <a href="${escapeHtml(safeUrl(b.instapaper_url))}" target="_blank" title="於 Instapaper 開啟" class="text-slate-400 hover:text-slate-100 p-1">
+                <a href="${escapeHtml(safeUrl(b.instapaper_url))}" target="_blank" title="於 Instapaper 開啟" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-slate-100 p-1">
                   <i class="size-4" data-lucide="square-bookmark"></i>
                 </a>
                 <span aria-hidden="true" class="w-2"></span>
-                <button data-delete-bookmark title="刪除此書籤" class="text-slate-400 hover:text-rose-400 p-1">
+                <button data-delete-bookmark title="刪除此書籤" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-rose-400 p-1">
                   <i class="size-4" data-lucide="trash"></i>
                 </button>
               </div>

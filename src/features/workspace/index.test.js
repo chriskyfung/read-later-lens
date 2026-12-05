@@ -144,7 +144,10 @@ describe('panelBookmarks — markup parity', () => {
     expect(html()).toContain('id="activeFilterSummary"');
     expect(html()).toContain('顯示全部資料');
     expect(html()).toContain('id="bookmarkCardsGrid"');
-    expect(html()).toContain('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4');
+    expect(html()).toContain('grid gap-4');
+    expect(html()).toMatch(
+      /grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,18rem\),1fr\)\)/,
+    );
     expect(html()).toContain('id="emptyState"');
     expect(html()).toContain('尚未載入書籤或未找到符合的資料');
     expect(html()).toContain(
