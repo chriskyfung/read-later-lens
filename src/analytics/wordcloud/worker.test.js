@@ -77,10 +77,12 @@ describe('worker URL resolution', () => {
     expect(capturedUrl).toBeInstanceOf(URL);
     expect(capturedUrl.pathname).toContain('src/analytics/worker/index.js');
 
-    const path = fileURLToPath(capturedUrl);
-    expect(existsSync(path)).toBe(true);
-    expect(path).toContain('src/analytics/worker/index.js');
-    expect(path).not.toContain('src/analytics/wordcloud/worker/index.js');
+    const filePath = fileURLToPath(capturedUrl);
+    expect(existsSync(filePath)).toBe(true);
+    // Normalize to forward slashes for cross-platform compatibility
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    expect(normalizedPath).toContain('src/analytics/worker/index.js');
+    expect(normalizedPath).not.toContain('src/analytics/wordcloud/worker/index.js');
   });
 });
 
