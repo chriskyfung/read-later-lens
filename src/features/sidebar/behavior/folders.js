@@ -26,7 +26,7 @@ import {
 } from './constants.js';
 import { partitionBookmarks, countActiveByFolder } from './service.js';
 import { getQueueLength } from '@/features/readingQueue';
-import { createIcons, Trash } from 'lucide';
+import { createIcons, GalleryVerticalEnd, ListClock, Trash } from 'lucide';
 
 /**
  * Fallback policy: with an empty trash, the TRASH pseudo-row shows nothing, so
@@ -109,7 +109,7 @@ export function renderSidebarFolders() {
       folderList.appendChild(btn);
     });
 
-    createIcons({ icons: { Trash }, root: folderList });
+    createIcons({ icons: { Trash, GalleryVerticalEnd, ListClock }, root: folderList });
   }
 }
 
