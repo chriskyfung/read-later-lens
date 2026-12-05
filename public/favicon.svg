@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+
+    <linearGradient id="fourColorRibbon" x1="7" y1="3" x2="25" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="36%" stop-color="#2563eb" />
+      <stop offset="72%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+
+
+    <linearGradient id="appleRim" x1="15" y1="2.7" x2="15" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+
+    <radialGradient id="glassSurface" cx="30%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="58%" stop-color="#f5f3ff" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.74" />
+    </radialGradient>
+
+
+    <linearGradient id="bezelRing" x1="12" y1="9" x2="25" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+
+
+    <filter id="glassElevation" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#1e1b4b" flood-opacity="0.38" />
+    </filter>
+  </defs>
+
+
+  <path d="M7.5 6.5c0-2.1 1.7-3.8 3.8-3.8h9.4c2.1 0 3.8 1.7 3.8 3.8v19.8c0 1.2-1.35 1.9-2.3 1.2L16 23.2l-6.2 4.3c-.95.7-2.3 0-2.3-1.2V6.5z" fill="url(#fourColorRibbon)" />
+
+
+  <path d="M8.1 6.5a3.2 3.2 0 0 1 3.2-3.2h9.4a3.2 3.2 0 0 1 3.2 3.2v19.2l-7.33-5.08a1 1 0 0 0-1.14 0L8.1 25.7V6.5z" fill="none" stroke="url(#appleRim)" stroke-width="0.9" />
+
+
+  <g filter="url(#glassElevation)">
+    <path d="M22.2 19.6l3.6 3.6" stroke="url(#bezelRing)" stroke-width="3" stroke-linecap="round" />
+
+    <circle cx="18.6" cy="15.4" r="6.2" fill="url(#glassSurface)" stroke="url(#bezelRing)" stroke-width="1.5" />
+  </g>
+
+
+  <path d="M14.7 12.1a4.5 4.5 0 0 1 5.8-1.5" fill="none" stroke="#ffffff" stroke-width="1.45" stroke-linecap="round" />
+</svg>
