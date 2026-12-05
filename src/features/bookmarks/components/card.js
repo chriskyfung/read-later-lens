@@ -21,7 +21,7 @@ export function bookmarkCardClass(isSelected) {
     isSelected
       ? 'border-indigo-500 ring-1 ring-indigo-500'
       : 'border-slate-700/80 hover:border-slate-600'
-  } min-w-0 rounded-xl p-4 flex flex-col justify-between transition duration-200 shadow-md group relative cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500`;
+  } min-w-[15rem] rounded-xl p-4 flex flex-col justify-between transition duration-200 shadow-md group relative cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500`;
 }
 
 /**
