@@ -32,7 +32,8 @@ describe('favicon and manifest wiring', () => {
   it('declares apple-touch-icon, manifest, and theme-color', () => {
     expect(html).toMatch(/<link[^>]*\brel="apple-touch-icon"[^>]*\bhref="\/apple-touch-icon\.png"/);
     expect(html).toMatch(/<link[^>]*\brel="manifest"[^>]*\bhref="\/site\.webmanifest"/);
-    expect(html).toMatch(/<meta[^>]*\bname="theme-color"[^>]*\bcontent="#6d4aff"/);
+    expect(html).toMatch(/<meta[^>]*\bname="theme-color"[^>]*\bcontent="#10192c"/);
+    expect(html).toMatch(/<meta[^>]*\bname="color-scheme"[^>]*\bcontent="dark"/);
   });
 
   it('every icon/manifest href declared in index.html exists in public/', () => {
@@ -46,8 +47,26 @@ describe('favicon and manifest wiring', () => {
   it('manifest parses, matches theme colors, and references existing 192/512 icons', () => {
     const manifest = JSON.parse(readFileSync(new URL('site.webmanifest', PUBLIC), 'utf8'));
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#6d4aff');
-    expect(manifest.background_color).toBe('#0f172a');
+    expect(manifest.theme_color).toBe(manifest.background_color);
+
+    // Theme color is dark (relative luminance < 0.05); matches app surface,
+    // not a bright band floating above the slate-900 shell.
+    const relativeLuminance = (hex) => {
+      const c = hex.replace('#', '');
+      const rgb = c.length === 3 ? c.split('').map((d) => d + d) : (c.match(/../g) ?? []);
+      const v = rgb.map((x) => {
+        const n = parseInt(x, 16) / 255;
+        return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    };
+    expect(relativeLuminance(manifest.theme_color)).toBeLessThan(0.05);
+
+    // theme-color meta and manifest.theme_color stay in sync as one value.
+    const themeMatch = html.match(/<meta[^>]*\bname="theme-color"[^>]*\bcontent="#([0-9a-fA-F]+)"/);
+    expect(themeMatch).toBeTruthy();
+    const [, themeMetaHex] = themeMatch ?? [];
+    expect(themeMetaHex).toBe(manifest.theme_color.slice(1));
 
     const bySize = Object.fromEntries(manifest.icons.map((i) => [i.sizes, i.src]));
     expect(bySize['192x192']).toBeDefined();
