@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { renderWordCloud, initWordCloud, resolveWarmLevel, warmWordCloud } from './wordcloud.js';
-import { setBookmarks, setSearchQuery, searchQuery, activeTab } from '@/core/state';
+import { setBookmarks, setSearchQuery, setSortBy, searchQuery, activeTab } from '@/core/state';
 import { loadKeywordsEngine } from '@/analytics/keywords.js';
 
 function makeEl() {
@@ -302,5 +302,52 @@ describe('warmWordCloud', () => {
       },
     ]);
     expect(() => warmWordCloud()).not.toThrow();
+  });
+});
+
+describe('renderWordCloud label with auto weighting after sortBy change', () => {
+  const bookmarks = [
+    {
+      id: 'label-1',
+      title: 'apple pie',
+      url: 'https://a.com',
+      article_preview: 'pie',
+      content: '',
+      instapaper_url: '',
+      detected_language: 'en',
+      tags: [],
+      source_file_id: 'f1',
+      source_file_name: 'a.csv',
+    },
+    {
+      id: 'label-2',
+      title: 'orange tart',
+      url: 'https://b.com',
+      article_preview: 'tart',
+      content: '',
+      instapaper_url: '',
+      detected_language: 'en',
+      tags: [],
+      source_file_id: 'f1',
+      source_file_name: 'b.csv',
+    },
+  ];
+
+  it('keeps the resolved mode label when sortBy changes with auto weighting', async () => {
+    // Weighting default is 'auto'; tiny corpus resolves to 'tf'.
+    setSortBy('newer');
+    setBookmarks(bookmarks);
+    await renderWordCloud();
+    const label = document.getElementById('wordCloudModeLabel');
+    expect(label.textContent).toBe('依出現次數排序');
+    expect(label.textContent).not.toBe('自動判斷中…');
+
+    // Reorder the same corpus (sortBy change). The order-independent corpus
+    // key is identical, so the fast-path must skip and keep the resolved
+    // label rather than clobbering it with '自動判斷中…'.
+    setSortBy('older');
+    await renderWordCloud();
+    expect(label.textContent).toBe('依出現次數排序');
+    expect(label.textContent).not.toBe('自動判斷中…');
   });
 });

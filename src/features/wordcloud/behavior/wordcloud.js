@@ -218,11 +218,6 @@ export async function renderWordCloud() {
   // Reflect the user's persisted weighting choice on the select.
   syncWeightingSelect();
 
-  // Show the resolved-mode label immediately so users are not left waiting
-  // on the slow worker. `auto` renders a pending state until the worker
-  // returns its true resolved mode (see `pendingModeLabel`).
-  if (labelEl) labelEl.textContent = pendingModeLabel(settings.weighting);
-
   // The filtered list is expensive (relevance scoring, sorting) — compute
   // once per render rather than once per check.
   const filtered = getFilteredBookmarks();
@@ -268,6 +263,13 @@ export async function renderWordCloud() {
     };
     return;
   }
+
+  // Show the resolved-mode label immediately so users are not left waiting
+  // on the slow worker. `auto` renders a pending state until the worker
+  // returns its true resolved mode (see `pendingModeLabel`). This runs only
+  // when we genuinely await the worker, so order-only changes (e.g. sortBy)
+  // that hit the fast-path never clobber an already-resolved label.
+  if (labelEl) labelEl.textContent = pendingModeLabel(settings.weighting);
 
   // Show a loading state immediately so the UI never freezes while the
   // worker extracts terms across thousands of bookmarks.
