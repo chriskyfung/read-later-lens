@@ -97,7 +97,7 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
           </div>
 
           <div>
-            <div class="flex items-start justify-between gap-2 mt-2">
+            <div class="flex flex-wrap items-start justify-between gap-2 mt-2">
               <div class="flex items-center gap-1">
                 <div class="text-[10px] font-bold font-mono uppercase px-1.5 py-0.5 rounded-sm border border-slate-600/50 bg-slate-700 text-slate-300 shrink-0">${escapeHtml(b.detected_language)}</div>
                 <div class="text-[10px] bg-indigo-950/80 text-indigo-300 px-2 py-0.5 rounded-sm border border-indigo-800/50 truncate max-w-35">${escapeHtml(domain)}</div>
