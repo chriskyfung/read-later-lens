@@ -3,6 +3,8 @@
  * persist-error badge indicator.
  */
 vi.mock('lucide', () => ({
+  GalleryVerticalEnd: 'GalleryVerticalEnd',
+  ListClock: 'ListClock',
   Trash: 'Trash',
   createIcons: vi.fn(),
 }));
@@ -157,7 +159,7 @@ describe('renderSidebarFolders trash icon', () => {
     renderSidebarFolders();
     expect(createIcons).toHaveBeenCalledTimes(1);
     expect(createIcons).toHaveBeenCalledWith({
-      icons: { Trash: 'Trash' },
+      icons: { Trash: 'Trash', GalleryVerticalEnd: 'GalleryVerticalEnd', ListClock: 'ListClock' },
       root: els.folderList,
     });
   });
