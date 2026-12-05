@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=LF
+
+# Custom attributes for specific file types
+*.png binary
+*.ico binary
