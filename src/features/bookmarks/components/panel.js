@@ -22,7 +22,7 @@ export function panelBookmarksHtml() {
           </div>
 
           <!-- Bookmark Cards Container -->
-          <div id="bookmarkCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div id="bookmarkCardsGrid" class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
             <!-- Dynamic bookmark cards inserted here -->
           </div>
 

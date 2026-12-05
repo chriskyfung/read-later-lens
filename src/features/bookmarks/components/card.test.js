@@ -23,6 +23,7 @@ describe('bookmarkCardClass', () => {
     const cls = bookmarkCardClass(false);
     expect(cls).toContain('border-slate-700/80 hover:border-slate-600');
     expect(cls).not.toContain('border-indigo-500 ring-1');
+    expect(cls).toContain('min-w-0');
   });
 
   it('is keyboard-focusable (cursor-pointer + focus ring)', () => {
@@ -86,6 +87,17 @@ describe('bookmarkCardHtml', () => {
     expect(html).toContain('title="在概念關聯圖中檢視"');
     expect(html).not.toContain('open-reader-btn');
     expect(html).not.toContain('📖 閱讀');
+  });
+
+  it('keeps action labels visible and wrap-safe on narrow cards', () => {
+    const html = bookmarkCardHtml({ bookmark, domain: 'apple.com', isSelected: false });
+    expect(html).toContain('flex-wrap');
+    expect(html).toContain('shrink-0');
+    expect(html).toContain('whitespace-nowrap');
+    // Labels stay visible — no icon-only collapse.
+    expect(html).toContain('> 相似');
+    expect(html).toContain('> 關聯');
+    expect(html).toContain('加入佇列');
   });
 
   it('renders badges: language, domain and source file with its tooltip', () => {
