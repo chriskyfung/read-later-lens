@@ -13,4 +13,4 @@ export {
 } from './components';
 
 // --- Behavior (state / events / side-effects) ---
-export { renderWordCloud, initWordCloud } from './behavior';
+export { renderWordCloud, initWordCloud, warmWordCloud } from './behavior';

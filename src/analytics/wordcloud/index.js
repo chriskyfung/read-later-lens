@@ -6,4 +6,4 @@
  */
 
 export { wordCloudFrequencies, wordCloudItems } from './frequency.js';
-export { wordCloudFrequenciesAsync } from './worker.js';
+export { wordCloudFrequenciesAsync, warmWordCloudWorker } from './worker.js';

@@ -2,4 +2,4 @@
  * @fileoverview Wordcloud behavior barrel — state, events, side-effects.
  */
 
-export { renderWordCloud, initWordCloud } from './wordcloud.js';
+export { renderWordCloud, initWordCloud, warmWordCloud } from './wordcloud.js';
