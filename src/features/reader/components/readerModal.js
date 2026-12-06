@@ -42,9 +42,9 @@ export function readerModalHtml() {
         <div id="readerPreviewContent" class="whitespace-pre-wrap font-serif text-base text-slate-200"></div>
       </div>
       <!-- Modal Footer -->
-      <div class="px-6 py-3 border-t border-slate-700 bg-slate-900/50 grid grid-cols-1 @3xs:grid-cols-2 @sm:grid-cols-[repeat(3,minmax(min-content,100%))] @xl:grid-cols-[repeat(5,minmax(min-content,100%))] @2xl:grid-cols-[repeat(5,minmax(min-content,100%))_1fr_minmax(min-content,100%)] items-center gap-2">
+      <div class="px-6 py-3 border-t border-slate-700 bg-slate-900/50 grid grid-cols-1 @2xs:grid-cols-2 @sm:grid-cols-[repeat(3,minmax(min-content,100%))] @2xl:grid-cols-[repeat(5,minmax(min-content,100%))_1fr_minmax(min-content,100%)] items-center gap-2">
         <a id="readerInstapaperBtn" href="#" target="_blank"
-          class="bg-amber-600 hover:bg-amber-500 text-white text-xs col-span-full @sm:col-span-1 px-4 py-2 rounded-lg font-medium whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-2 rounded-lg font-medium whitespace-nowrap col-span-full @sm:col-span-1 flex items-center justify-center gap-1">
           <span>開啟 Instapaper 閱讀器</span>
           <i class="size-3.5" data-lucide="external-link"></i>
         </a>
@@ -56,6 +56,7 @@ export function readerModalHtml() {
           class="bg-indigo-600/20 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs px-4 py-2 rounded-lg border border-indigo-700/50 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="graph-star"></i> 關聯
         </button>
+
         <button id="readerQueueBtn" title="加入/移出閱讀佇列" aria-label="閱讀佇列"
           class="bg-slate-800 hover:bg-amber-100 text-amber-400 hover:text-slate-900 text-xs px-4 py-2 rounded-lg border border-amber-400/60 hover:border-amber-400 shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="list-clock"></i>
@@ -66,14 +67,10 @@ export function readerModalHtml() {
           <i class="size-3.5" data-lucide="heart"></i>
         </button>
 
-        <!--
-          separator：
-          1. 單欄時：顯示為水平細線 (h-px w-full my-1)
-          2. 橫向時：隱藏實體線條或轉為彈性空白 (hidden @md:block @md:flex-1)，負責把第 6 個按鈕推向最右邊
-        -->
-        <div role="separator" class="h-px w-full col-span-full bg-slate-700/60 @2xl:col-span-1 @2xl:h-6 @2xl:w-px @2xl:my-0 @2xl:ms-auto @2xl:me-1"></div>
+        <div role="separator" class="h-px w-full col-span-full @sm:col-span-1 bg-slate-700/60 @sm:@max-2xl:hidden @2xl:w-0"></div>
+
         <button id="readerDeleteBtn" title="刪除此書籤"
-          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 rounded-lg border border-rose-700/50 -col-end-1 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 rounded-lg border-2 border-rose-700/50 col-span-full @sm:col-span-1 whitespace-nowrap flex items-center justify-center gap-1 @2xs:@max-sm:w-1/2 @2xs:@max-sm:justify-self-center">
           <i class="size-3.5" data-lucide="trash"></i>
           <span>刪除</span>
         </button>
