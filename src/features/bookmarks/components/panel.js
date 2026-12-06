@@ -9,7 +9,7 @@
 export function panelBookmarksHtml() {
   return `
         <!-- Panel 1: Bookmarks Grid View -->
-        <div id="panelBookmarks" class="tab-panel">
+        <div id="panelBookmarks" class="tab-panel @container">
 
           <!-- Select All Header Row -->
           <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800 text-xs text-slate-400">
@@ -22,7 +22,7 @@ export function panelBookmarksHtml() {
           </div>
 
           <!-- Bookmark Cards Container -->
-          <div id="bookmarkCardsGrid" class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
+          <div id="bookmarkCardsGrid" class="grid grid-cols-1 @min-[30rem]:grid-cols-2 @4xl:grid-cols-3 @min-[108rem]:grid-cols-4 gap-4">
             <!-- Dynamic bookmark cards inserted here -->
           </div>
 
