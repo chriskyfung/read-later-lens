@@ -98,13 +98,15 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
 
           <div>
             <div class="flex flex-wrap items-start justify-between gap-2 mt-2">
-              <div class="flex items-center gap-1">
+              <div class="flex grow items-center gap-1">
                 <div class="text-[10px] font-bold font-mono uppercase px-1.5 py-0.5 rounded-sm border border-slate-600/50 bg-slate-700 text-slate-300 shrink-0">${escapeHtml(b.detected_language)}</div>
                 <div class="text-[10px] bg-indigo-950/80 text-indigo-300 px-2 py-0.5 rounded-sm border border-indigo-800/50 truncate max-w-35">${escapeHtml(domain)}</div>
               </div>
-              <div class="flex items-center gap-2.5">
-                ${queuedIconHtml(queued)}
-                ${favoriteIconHtml(isFavorite)}
+              <div class="flex grow items-center justify-end gap-2.5">
+                <div class="flex grow gap-2.5">
+                  ${queuedIconHtml(queued)}
+                  ${favoriteIconHtml(isFavorite)}
+                </div>
                 ${sourceFileHtml(b.source_file_name, fileLabel)}
               </div>
             </div>
@@ -116,7 +118,7 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
 
               <!-- Card Actions Footer -->
             <div class="pt-3 border-t border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-              <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex flex-4 flex-wrap items-center gap-1.5">
                 <button class="open-similarity-btn hover:text-indigo-300 shrink-0 whitespace-nowrap flex items-center gap-1 bg-slate-700/50 hover:bg-slate-700 px-2 py-1 rounded-sm transition">
                   <i class="size-3" data-lucide="orbit"></i> 相似
                 </button>
@@ -129,15 +131,14 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
                 </button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="flex flex-2 flex-wrap items-center justify-end gap-1">
                 <a href="${escapeHtml(safeUrl(b.url))}" target="_blank" title="前往原始網站" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-slate-100 p-1">
                   <i class="size-4" data-lucide="external-link"></i>
                 </a>
                 <a href="${escapeHtml(safeUrl(b.instapaper_url))}" target="_blank" title="於 Instapaper 開啟" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-slate-100 p-1">
                   <i class="size-4" data-lucide="square-bookmark"></i>
                 </a>
-                <span aria-hidden="true" class="w-2"></span>
-                <button data-delete-bookmark title="刪除此書籤" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-rose-400 p-1">
+                <button data-delete-bookmark title="刪除此書籤" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-rose-400 ml-3 p-1">
                   <i class="size-4" data-lucide="trash"></i>
                 </button>
               </div>
