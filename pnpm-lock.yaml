@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       compromise:
-        specifier: ^14.20.0
-        version: 14.20.0
+        specifier: ^14.21.0
+        version: 14.21.0
       d3:
         specifier: ^7.9.2
         version: 7.9.2
@@ -198,8 +198,8 @@ importers:
         specifier: ^8.0.4
         version: 8.0.4
       lucide:
-        specifier: ^1.77.0
-        version: 1.77.0
+        specifier: ^1.83.0
+        version: 1.83.0
       papaparse:
         specifier: ^5.7.1
         version: 5.7.1
@@ -784,8 +784,8 @@ packages:
     resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
     engines: {node: '>= 10'}
 
-  compromise@14.20.0:
-    resolution: {integrity: sha512-XFtjCI4hs8jde5uY/3KqlKQ12dt4h1mAYVPnss0o91ia0971VdluY4ZN9GlxbV9zI8DW2YP+NzGqpnsFFidenA==}
+  compromise@14.21.0:
+    resolution: {integrity: sha512-b33R1jm4wbJ2I/PmhrMmQkmYs9T5pcQ/KwbwPHt63Q4FN4n7F+otgarsHV9NSV0ijuaw0RHHg/MyK+E4sFpSzg==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -1579,8 +1579,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lucide@1.77.0:
-    resolution: {integrity: sha512-DqoScWUEDcTC0KXPKKlZIIdOE++crPcGAQ60KfBNiT+Aq0sgQtxY/1sBCKBzLLo2yLLhYUperyUGHV5PwlBaIQ==}
+  lucide@1.83.0:
+    resolution: {integrity: sha512-KdqRJfmHDHSAOYyVEVWuZCsGmPaNeQzEJ1blq78YAUuXETw5IT47fCosgEFLKtlyexODoJZDWASv+LG5MoV/ZA==}
 
   magic-string@1.4.3:
     resolution: {integrity: sha512-z12OxmaPGE0F4xlpGdjuAUckipLpQlTAuAmyGhNoD7ODpYUzvDfvtxUbjM/jwznyP178oju/KDdyi220wNJ0RQ==}
@@ -2547,7 +2547,7 @@ snapshots:
 
   commander@7.2.0: {}
 
-  compromise@14.20.0:
+  compromise@14.21.0:
     dependencies:
       efrt: 2.9.0
       suffix-thumb: 6.1.0
@@ -3445,7 +3445,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lucide@1.77.0: {}
+  lucide@1.83.0: {}
 
   magic-string@1.4.3:
     dependencies:
