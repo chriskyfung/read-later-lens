@@ -42,9 +42,9 @@ export function readerModalHtml() {
         <div id="readerPreviewContent" class="whitespace-pre-wrap font-serif text-base text-slate-200"></div>
       </div>
       <!-- Modal Footer -->
-      <div class="px-6 py-3 border-t border-slate-700 bg-slate-900/50 grid grid-cols-[repeat(3,minmax(min-content,100%))] @2xl:grid-cols-[repeat(5,minmax(min-content,100%))_1fr_minmax(min-content,100%)] items-center gap-2">
+      <div class="px-6 py-3 border-t border-slate-700 bg-slate-900/50 grid grid-cols-1 @2xs:grid-cols-2 @sm:grid-cols-[repeat(3,minmax(min-content,100%))] @2xl:grid-cols-[repeat(5,minmax(min-content,100%))_1fr_minmax(min-content,100%)] items-center gap-2">
         <a id="readerInstapaperBtn" href="#" target="_blank"
-          class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-2 rounded-lg font-medium whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-2 rounded-lg font-medium whitespace-nowrap col-span-full @sm:col-span-1 flex items-center justify-center gap-1">
           <span>開啟 Instapaper 閱讀器</span>
           <i class="size-3.5" data-lucide="external-link"></i>
         </a>
@@ -67,10 +67,10 @@ export function readerModalHtml() {
           <i class="size-3.5" data-lucide="heart"></i>
         </button>
 
-        <div role="separator" class="h-px w-full bg-slate-700/60 hidden @2xl:block"></div>
+        <div role="separator" class="h-px w-full col-span-full @sm:col-span-1 bg-slate-700/60 @sm:@max-2xl:hidden @2xl:w-0"></div>
 
         <button id="readerDeleteBtn" title="刪除此書籤"
-          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 rounded-lg border-2 border-rose-700/50 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 rounded-lg border-2 border-rose-700/50 col-span-full @sm:col-span-1 whitespace-nowrap flex items-center justify-center gap-1 @2xs:@max-sm:w-1/2 @2xs:@max-sm:justify-self-center">
           <i class="size-3.5" data-lucide="trash"></i>
           <span>刪除</span>
         </button>
