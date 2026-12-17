@@ -72,17 +72,17 @@ describe('mountModals — overlay markup parity', () => {
     expect(html).toContain('data-lucide="x"'); // close icon uses Lucide x
   });
 
-  it('groups 收藏 with 相似/關聯 on the left, ahead of the trash group', () => {
+  it('groups 收藏 with 相似/關聯 ahead of the trash button', () => {
     const html = allHtml();
     const leftGroup = ['readerSimilarityBtn', 'readerLinkageBtn', 'readerFavoriteBtn'];
-    const rightGroup = ['readerInstapaperBtn', 'readerDeleteBtn'];
+    const rightGroup = ['readerDeleteBtn'];
     const pos = (id) => html.indexOf(`id="${id}"`);
     const leftPos = leftGroup.map(pos);
     const rightPos = rightGroup.map(pos);
     expect(leftPos.every((p) => p >= 0)).toBe(true);
     expect(rightPos.every((p) => p >= 0)).toBe(true);
-    // Left-group buttons keep their relative order, and the whole left
-    // group precedes the right group (trash stays visually separate).
+    // Left-group buttons keep their relative order, and all precede delete
+    // (trash stays visually separate in the grid footer).
     expect([...leftPos].sort((a, b) => a - b)).toEqual(leftPos);
     expect(Math.max(...leftPos)).toBeLessThan(Math.min(...rightPos));
     expect(html).not.toContain('text-rose-500');
