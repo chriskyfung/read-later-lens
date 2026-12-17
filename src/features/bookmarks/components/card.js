@@ -138,7 +138,8 @@ export function bookmarkCardHtml({ bookmark, domain, isSelected }) {
                 <a href="${escapeHtml(safeUrl(b.instapaper_url))}" target="_blank" title="於 Instapaper 開啟" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-slate-100 p-1">
                   <i class="size-4" data-lucide="square-bookmark"></i>
                 </a>
-                <button data-delete-bookmark title="刪除此書籤" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-rose-400 ml-3 p-1">
+                <span aria-hidden="true" class="w-2"></span>
+                <button data-delete-bookmark title="刪除此書籤" class="shrink-0 whitespace-nowrap text-slate-400 hover:text-rose-400 p-1">
                   <i class="size-4" data-lucide="trash"></i>
                 </button>
               </div>
