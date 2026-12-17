@@ -23,7 +23,7 @@ describe('bookmarkCardClass', () => {
     const cls = bookmarkCardClass(false);
     expect(cls).toContain('border-slate-700/80 hover:border-slate-600');
     expect(cls).not.toContain('border-indigo-500 ring-1');
-    expect(cls).toContain('min-w-0');
+    expect(cls).toContain('min-w-[15rem]');
   });
 
   it('is keyboard-focusable (cursor-pointer + focus ring)', () => {
@@ -136,8 +136,8 @@ describe('bookmarkCardHtml', () => {
     expect(html).toContain('aria-label="來自檔案 My Export.csv"');
   });
 
-  it('separates the trash button from the link group with a spacer', () => {
+  it('keeps the trash button visually separated from links', () => {
     const html = bookmarkCardHtml({ bookmark, domain: 'apple.com', isSelected: false });
-    expect(html).toContain('aria-hidden="true" class="w-2"');
+    expect(html).toContain('ml-3'); // delete button has margin-left for separation
   });
 });
