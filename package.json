@@ -1,9 +1,10 @@
 {
   "name": "read-later-lens",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Client-side bookmark aggregator, search tool, and text-analytics lens for read-later exports — Instapaper today, more sources tomorrow.",
   "type": "module",
   "private": true,
+  "license": "GNU AGPL-3.0",
   "scripts": {
     "prepare": "husky",
     "dev": "vite",
@@ -19,22 +20,6 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
-  "lint-staged": {
-    "*.{js,mjs,cjs}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,css,md}": "prettier --write"
-  },
-  "keywords": [
-    "read-later",
-    "bookmark",
-    "instapaper",
-    "client-side",
-    "privacy",
-    "offline"
-  ],
-  "license": "GNU AGPL-3.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/chriskyfung/read-later-lens.git"
@@ -44,9 +29,24 @@
   },
   "homepage": "https://github.com/chriskyfung/read-later-lens",
   "author": "chriskyfung",
+  "keywords": [
+    "read-later",
+    "bookmark",
+    "instapaper",
+    "client-side",
+    "privacy",
+    "offline"
+  ],
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "engines": {
-    "node": ">=24.0.0",
-    "pnpm": ">=12.0.0"
+    "node": ">=24.0.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": "prettier --write"
   },
   "browserslist": [
     "chrome >= 120",
@@ -80,6 +80,5 @@
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
-  },
-  "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369"
+  }
 }
