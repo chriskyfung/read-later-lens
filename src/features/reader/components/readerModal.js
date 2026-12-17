@@ -44,33 +44,33 @@ export function readerModalHtml() {
       <!-- Modal Footer -->
       <div class="px-6 py-3 border-t border-slate-700 bg-slate-900/50 grid grid-cols-[repeat(3,minmax(min-content,100%))] @2xl:grid-cols-[repeat(5,minmax(min-content,100%))_1fr_minmax(min-content,100%)] items-center gap-2">
         <a id="readerInstapaperBtn" href="#" target="_blank"
-          class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-2 rounded-lg font-medium whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-2 min-h-11 rounded-lg font-medium whitespace-nowrap flex items-center justify-center gap-1">
           <span>開啟 Instapaper 閱讀器</span>
           <i class="size-3.5" data-lucide="external-link"></i>
         </a>
         <button id="readerSimilarityBtn" title="查看相似文章"
-          class="bg-indigo-600/20 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs px-4 py-2 rounded-lg border border-indigo-700/50 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-indigo-600/20 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs px-4 py-2 min-h-11 rounded-lg border border-indigo-700/50 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="orbit"></i> 相似
         </button>
         <button id="readerLinkageBtn" title="在概念關聯圖中檢視"
-          class="bg-indigo-600/20 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs px-4 py-2 rounded-lg border border-indigo-700/50 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-indigo-600/20 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs px-4 py-2 min-h-11 rounded-lg border border-indigo-700/50 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="graph-star"></i> 關聯
         </button>
 
         <button id="readerQueueBtn" title="加入/移出閱讀佇列" aria-label="閱讀佇列"
-          class="bg-slate-800 hover:bg-amber-100 text-amber-400 hover:text-slate-900 text-xs px-4 py-2 rounded-lg border border-amber-400/60 hover:border-amber-400 shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-slate-800 hover:bg-amber-100 text-amber-400 hover:text-slate-900 text-xs px-4 py-2 min-h-11 rounded-lg border border-amber-400/60 hover:border-amber-400 shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="list-clock"></i>
           <span>佇列</span>
         </button>
         <button id="readerFavoriteBtn" title="加星收藏" aria-label="收藏"
-          class="bg-slate-800 hover:bg-pink-100 text-pink-400 hover:text-slate-900 text-xs px-4 py-2 rounded-lg border border-pink-400/60 hover:border-pink-400 shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-slate-800 hover:bg-pink-100 text-pink-400 hover:text-slate-900 text-xs px-4 py-2 min-h-11 rounded-lg border border-pink-400/60 hover:border-pink-400 shrink-0 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="heart"></i>
         </button>
 
         <div role="separator" class="h-px w-full bg-slate-700/60 hidden @2xl:block"></div>
 
         <button id="readerDeleteBtn" title="刪除此書籤"
-          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 rounded-lg border-2 border-rose-700/50 whitespace-nowrap flex items-center justify-center gap-1">
+          class="bg-rose-600/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs px-4 py-2 min-h-11 rounded-lg border-2 border-rose-700/50 whitespace-nowrap flex items-center justify-center gap-1">
           <i class="size-3.5" data-lucide="trash"></i>
           <span>刪除</span>
         </button>
