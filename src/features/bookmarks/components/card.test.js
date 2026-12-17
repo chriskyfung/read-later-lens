@@ -136,8 +136,8 @@ describe('bookmarkCardHtml', () => {
     expect(html).toContain('aria-label="來自檔案 My Export.csv"');
   });
 
-  it('separates the trash button from the link group with a spacer', () => {
+  it('keeps the trash button visually separated from links', () => {
     const html = bookmarkCardHtml({ bookmark, domain: 'apple.com', isSelected: false });
-    expect(html).toContain('aria-hidden="true" class="w-2"');
+    expect(html).toContain('ml-3'); // delete button has margin-left for separation
   });
 });
