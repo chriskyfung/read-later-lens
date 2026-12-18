@@ -15,7 +15,7 @@ import { getDeps } from './deps.js';
 import { SIDEBAR_IDS, SIDEBAR_DATA_ATTRS, FOLDER_ALL } from './constants.js';
 import { selectFolder, confirmDeleteFolder } from './actions.js';
 import { closeSidebarDrawer } from './drawer.js';
-import { ACTION_MENU_ATTRS } from '@/components/actionMenu';
+import { ACTION_MENU_ATTRS, closeActionMenus } from '@/components/actionMenu';
 
 /**
  * Attach the all-bookmarks and language-filter listeners.
@@ -33,6 +33,9 @@ export function registerSidebarListeners() {
   document.getElementById(SIDEBAR_IDS.folderList)?.addEventListener('click', async (e) => {
     const deleteBtn = e.target.closest(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`);
     if (deleteBtn) {
+      // Deleting from the row action menu: close it before the action so the
+      // stopPropagation() below doesn't leave an open menu behind.
+      if (deleteBtn.closest(`[${ACTION_MENU_ATTRS.root}]`)) closeActionMenus();
       await confirmDeleteFolder(e, deleteBtn.dataset.deleteFolder);
       return;
     }

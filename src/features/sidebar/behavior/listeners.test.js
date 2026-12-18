@@ -1,4 +1,4 @@
-/* global MouseEvent */
+/* global MouseEvent, KeyboardEvent */
 // @vitest-environment jsdom
 
 /**
@@ -6,9 +6,10 @@
  * trash modal (no pseudo-folder flip anymore) and the layer stack behind it
  * is the real implementation.
  */
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { initSidebarActions } from './deps.js';
 import { registerSidebarListeners } from './listeners.js';
+import { closeActionMenus, registerActionMenuDelegation } from '@/components/actionMenu';
 import { activeFolder, setBookmarks, setSelectedIds } from '@/core/state';
 import { FOLDER_ALL } from './constants.js';
 import { MODAL_Z_BASE } from '@/utils/dom';
@@ -17,6 +18,13 @@ vi.mock('@/core/persistence', async (importOriginal) => ({
   ...(await importOriginal()),
   isStateFresh: async () => true,
 }));
+function click(el) {
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}
+
+function keydown(el, key) {
+  el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
 
 function mountAppDom() {
   document.body.innerHTML =
@@ -32,6 +40,9 @@ function mountAppDom() {
     '<span>Export.csv</span>' +
     '<div data-action-menu class="relative shrink-0">' +
     '<button data-action-menu-trigger>⋮</button>' +
+    '<div data-action-menu-panel class="hidden">' +
+    '<button data-action-menu-item data-delete-folder="F1">刪除檔案</button>' +
+    '</div>' +
     '</div>' +
     '</div>' +
     '</div>';
@@ -57,6 +68,10 @@ beforeEach(() => {
   ]);
   setSelectedIds(new Set());
   vi.clearAllMocks();
+  vi.stubGlobal(
+    'confirm',
+    vi.fn(() => true),
+  );
 });
 
 describe('trash folder row (real DOM)', () => {
@@ -79,6 +94,78 @@ describe('trash folder row (real DOM)', () => {
     // Grid + sidebar stay exactly as the current view left them; the trash
     // view is owned by the modal, not by a grid tab.
     expect(document.getElementById('bookmarkCardsGrid').children.length).toBe(0);
+  });
+});
+
+describe('row action menu', () => {
+  let dispose;
+
+  beforeEach(() => {
+    dispose = registerActionMenuDelegation();
+  });
+
+  afterEach(() => {
+    dispose();
+    closeActionMenus();
+  });
+
+  it('opens on trigger click without selecting the folder', () => {
+    const renderFn = vi.fn();
+    initSidebarActions({ persist: vi.fn(async () => {}), render: renderFn });
+    registerSidebarListeners();
+
+    const folderList = document.getElementById('folderList');
+    const trigger = folderList.querySelector('[data-action-menu-trigger]');
+    click(trigger);
+
+    const panel = folderList.querySelector('[data-action-menu-panel]');
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(renderFn).not.toHaveBeenCalled();
+    expect(activeFolder).toBe(FOLDER_ALL);
+  });
+
+  it('opens with ArrowDown, focuses the first item, Escape restores focus', () => {
+    const renderFn = vi.fn();
+    initSidebarActions({ persist: vi.fn(async () => {}), render: renderFn });
+    registerSidebarListeners();
+
+    const folderList = document.getElementById('folderList');
+    const trigger = folderList.querySelector('[data-action-menu-trigger]');
+    const panel = folderList.querySelector('[data-action-menu-panel]');
+    const item = panel.querySelector('[data-action-menu-item]');
+
+    keydown(trigger, 'ArrowDown');
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(document.activeElement).toBe(item);
+
+    const focusSpy = vi.spyOn(trigger, 'focus');
+    const preventSpy = vi.fn();
+    const ev = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    ev.preventDefault = preventSpy;
+    document.dispatchEvent(ev);
+    expect(panel.classList.contains('hidden')).toBe(true);
+    expect(focusSpy).toHaveBeenCalled();
+    expect(preventSpy).toHaveBeenCalled();
+    focusSpy.mockRestore();
+  });
+
+  it('deletes the folder via the menuitem', async () => {
+    const renderFn = vi.fn();
+    initSidebarActions({ persist: vi.fn(async () => {}), render: renderFn });
+    registerSidebarListeners();
+
+    const folderList = document.getElementById('folderList');
+    const trigger = folderList.querySelector('[data-action-menu-trigger]');
+    const panel = folderList.querySelector('[data-action-menu-panel]');
+    click(trigger);
+    expect(panel.classList.contains('hidden')).toBe(false);
+
+    const item = panel.querySelector('[data-action-menu-item]');
+    click(item);
+    expect(panel.classList.contains('hidden')).toBe(true);
+    expect(activeFolder).toBe(FOLDER_ALL);
+    await vi.waitFor(() => expect(renderFn).toHaveBeenCalled());
   });
 });
 
