@@ -5,7 +5,7 @@
  * the folder/source-file name resolution. Uses WORKSPACE_IDS for the shell
  * control-bar id that belongs to the workspace shell.
  */
-import { selectedIds, activeFolder, activeLang, sourceFiles } from '@/core/state';
+import { selectedIds, activeFolder, activeLang, activeTag, sourceFiles } from '@/core/state';
 import { WORKSPACE_IDS } from '@/features/workspace/components/constants.js';
 
 /**
@@ -25,14 +25,16 @@ export function resolveFolderName() {
 
 /**
  * Update the grid header side-effects (#filteredCount, #selectAllCheckbox,
- * #activeFilterSummary). Reads activeLang / folder / selection state.
+ * #activeFilterSummary). Reads activeLang / folder / active tag / selection
+ * state.
  *
  * @param {import('../../core/model/BookmarkRecord.js').BookmarkRecord[]} filtered
  */
 export function updateBookmarksHeader(filtered) {
+  const tagSegment = activeTag ? ` | 標籤: #${activeTag}` : '';
   document.getElementById(WORKSPACE_IDS.FILTERED_COUNT).innerText = filtered.length;
   document.getElementById('selectAllCheckbox').checked =
     filtered.length > 0 && filtered.every((b) => selectedIds.has(b.id));
   document.getElementById('activeFilterSummary').innerText =
-    `目前分類: ${resolveFolderName()} | 語系: ${activeLang} | 符合: ${filtered.length} 筆`;
+    `目前分類: ${resolveFolderName()} | 語系: ${activeLang}${tagSegment} | 符合: ${filtered.length} 筆`;
 }
