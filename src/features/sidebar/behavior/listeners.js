@@ -15,6 +15,7 @@ import { getDeps } from './deps.js';
 import { SIDEBAR_IDS, SIDEBAR_DATA_ATTRS, FOLDER_ALL } from './constants.js';
 import { selectFolder, confirmDeleteFolder } from './actions.js';
 import { closeSidebarDrawer } from './drawer.js';
+import { ACTION_MENU_ATTRS } from '@/components/actionMenu';
 
 /**
  * Attach the all-bookmarks and language-filter listeners.
@@ -37,6 +38,8 @@ export function registerSidebarListeners() {
     }
     const selectBtn = e.target.closest(`[${SIDEBAR_DATA_ATTRS.selectFolder}]`);
     if (selectBtn) {
+      // Tapping a row's action menu must not select the folder.
+      if (e.target.closest(`[${ACTION_MENU_ATTRS.root}]`)) return;
       selectFolder(selectBtn.dataset.selectFolder);
       closeSidebarDrawer();
     }
