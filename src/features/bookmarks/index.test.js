@@ -15,7 +15,14 @@ import {
   createBookmarkCard,
 } from '.';
 import { openLinkageForBookmark } from '@/features/linkage';
-import { setBookmarks, setActiveFolder, selectedIds, sourceFiles, bookmarks } from '@/core/state';
+import {
+  setBookmarks,
+  setActiveFolder,
+  setActiveTag,
+  selectedIds,
+  sourceFiles,
+  bookmarks,
+} from '@/core/state';
 
 function makeEl() {
   return {
@@ -270,6 +277,19 @@ describe('updateBookmarksHeader', () => {
     updateBookmarksHeader(bookmarks);
     expect(els.selectAllCheckbox.checked).toBe(true);
     selectedIds.clear();
+  });
+
+  it('appends the active tag to the filter summary', () => {
+    setActiveTag('tech');
+    try {
+      updateBookmarksHeader(bookmarks);
+      expect(els.activeFilterSummary.innerText).toContain('全部檔案');
+      expect(els.activeFilterSummary.innerText).toContain('語系: ALL');
+      expect(els.activeFilterSummary.innerText).toContain(' | 標籤: #tech');
+      expect(els.activeFilterSummary.innerText).toContain('符合: 2 筆');
+    } finally {
+      setActiveTag(null);
+    }
   });
 });
 
