@@ -14,19 +14,22 @@ import { WORKSPACE_IDS } from './constants.js';
 export function controlBarHtml() {
   return `
       <!-- Control Bar: Sort, View Tabs & Batch Actions -->
-      <div class="bg-slate-800/40 border-b border-slate-800 px-6 py-3 flex items-center justify-between shrink-0">
+      <div class="bg-slate-800/40 border-b border-slate-800 px-4 py-2.5
+                 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 shrink-0
+                 lg:flex-nowrap lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3">
         <!-- View Mode Tabs -->
-        <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+        <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700
+                 max-w-full overflow-x-auto">
           <button data-tab="bookmarks"
-            class="main-tab active px-3 py-1 rounded-md text-xs font-semibold text-white bg-indigo-600 shadow-sm">
+            class="main-tab active shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold text-white bg-indigo-600 shadow-sm">
             書籤列表 (<span id="${WORKSPACE_IDS.FILTERED_COUNT}">0</span>)
           </button>
           <button data-tab="domains"
-            class="main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1">
+            class="main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1">
             <i class="size-3" data-lucide="chart-bar-decreasing"></i> 域名統計
           </button>
           <button data-tab="wordcloud"
-            class="main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1">
+            class="main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1">
             <i class="size-3" data-lucide="letters"></i> 文字雲
           </button>
           <button data-tab="linkage"
@@ -36,7 +39,7 @@ export function controlBarHtml() {
         </div>
 
         <!-- Right Controls: Sort Dropdown & Batch Selection -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <!-- Sort Dropdown -->
           <div class="flex items-center gap-2 text-xs text-slate-400">
             <span>排序方式:</span>

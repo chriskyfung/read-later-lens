@@ -50,7 +50,7 @@ describe('mountWorkspace — composition', () => {
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(html()).toMatch(
-      /^[\s\S]*<main class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">/,
+      /^[\s\S]*<main id="appWorkspace" class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">/,
     );
     expect(html()).toMatch(/<\/main>\s*$/);
   });
@@ -109,7 +109,18 @@ describe('controlBar — markup parity', () => {
       '<i class="size-4" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
     );
     expect(html()).toMatch(/data-tab="bookmarks"\s*\n?\s*class="main-tab active /);
-    expect(html()).toContain('main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400');
+    expect(html()).toContain(
+      'main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400',
+    );
+  });
+
+  it('wraps into a scrollable tab strip below lg and restores the desktop row at lg', () => {
+    expect(html()).toContain('flex flex-wrap items-center justify-between gap-x-2 gap-y-2');
+    expect(html()).toContain('max-w-full overflow-x-auto');
+    expect(html()).toContain('lg:flex-nowrap lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3');
+    expect(html()).toContain('flex flex-wrap items-center gap-2 sm:gap-3');
+    expect(html()).not.toContain('max-sm:');
+    expect(html()).not.toContain('max-lg:');
   });
 
   it('keeps the sort dropdown with all five options', () => {
