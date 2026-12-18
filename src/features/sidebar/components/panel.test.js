@@ -70,6 +70,9 @@ describe('mountSidebar — markup parity', () => {
     expect(html()).toContain('id="sidebarCloseBtn"');
     expect(html()).toContain('aria-label="關閉篩選選單"');
     expect(html()).toContain('data-lucide="x"');
+    // Square base (32px), coarse square (44px), icon centered.
+    expect(html()).toContain('inline-flex items-center justify-center size-8 -mr-1 rounded-lg');
+    expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
     // The drawer header sits before the folders marker inside the single scroll.
     expect(html().indexOf('id="sidebarDrawerHeader"')).toBeLessThan(
       html().indexOf('資料夾 / 來源檔案'),

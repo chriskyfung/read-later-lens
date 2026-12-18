@@ -54,9 +54,9 @@ export function sidebarHtml() {
                border-b border-slate-700/80 flex items-center justify-between lg:hidden">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">篩選與來源</h2>
         <button id="${SIDEBAR_IDS.sidebarCloseBtn}" type="button" aria-label="關閉篩選選單"
-          class="text-slate-400 hover:text-white p-1 -mr-1 rounded-lg
-                 pointer-coarse:p-2.5 pointer-coarse:-mr-2
-                 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500">
+          class="inline-flex items-center justify-center size-8 -mr-1 rounded-lg text-slate-400 hover:text-white
+                 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500
+                 pointer-coarse:min-h-11 pointer-coarse:min-w-11">
           <i class="size-5" data-lucide="x"></i>
         </button>
       </div>
