@@ -65,6 +65,8 @@ describe('mountHeader — markup parity', () => {
     expect(html()).toContain('data-lucide="file-input"'); // import svg
     // The picker is opened by the button now — no label-wrapped input.
     expect(html()).not.toContain('<label');
+    // Desktop buttons live in a sm:flex wrapper; mobile actions are in the More menu.
+    expect(html()).toContain('hidden sm:flex items-center gap-1.5 sm:gap-2 shrink-0');
     // Touch target and compact padding below sm; original padding from sm up.
     expect(html()).toContain('pointer-coarse:min-h-11');
     expect(html()).toContain('px-2.5 sm:px-3.5');
@@ -90,6 +92,31 @@ describe('mountHeader — markup parity', () => {
     expect(html()).toContain('bg-rose-900/30 hover:bg-rose-900/50 text-rose-200');
     expect(html()).toContain('pointer-coarse:min-h-11');
     expect(html()).toContain('sm:bg-slate-700 sm:hover:bg-slate-600 sm:text-slate-300');
+  });
+
+  it('renders the More actions menu trigger below sm', () => {
+    expect(html()).toContain('id="actionsMenuBtn"');
+    expect(html()).toContain('aria-label="更多操作"');
+    expect(html()).toContain('aria-haspopup="menu"');
+    expect(html()).toContain('aria-expanded="false"');
+    expect(html()).toContain('data-lucide="ellipsis-vertical"');
+    expect(html()).toContain('sm:hidden'); // desktop shows separate buttons instead
+    expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
+  });
+
+  it('renders the More menu panel with icon + text items and a divider', () => {
+    expect(html()).toContain('role="menu"');
+    expect(html()).toContain('data-header-action="import"');
+    expect(html()).toContain('data-header-action="export"');
+    expect(html()).toContain('data-header-action="clear-cache"');
+    expect(html()).toContain('<i class="size-4" data-lucide="file-input"></i> 匯入');
+    expect(html()).toContain('<i class="size-4" data-lucide="file-output"></i> 匯出');
+    expect(html()).toContain('<i class="size-4" data-lucide="trash"></i> 清除本地快取');
+    expect(html()).toContain('role="separator"');
+    // Destructive menuitem uses the shared destructive variant.
+    expect(html()).toContain('hover:bg-rose-900/30 text-rose-300');
+    // Non-destructive items use the shared base variant.
+    expect(html()).toContain('hover:bg-slate-700 text-slate-200');
   });
 
   it('wraps into two rows below lg and restores the single row at lg', () => {
