@@ -18,7 +18,7 @@ export const ACTION_MENU_ATTRS = {
 
 /** Trigger button classes: always-visible touch baseline, hidden on fine pointers. */
 export function actionMenuTriggerClass() {
-  return 'inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-fine:hidden';
+  return 'inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors pointer-coarse:min-h-11 pointer-fine:hidden';
 }
 
 /** Menu panel classes: hidden by default, revealed at runtime by the behavior layer. */
@@ -26,7 +26,7 @@ export function actionMenuPanelClass() {
   return 'hidden absolute right-0 top-full mt-1 min-w-35 max-w-50 bg-slate-800 border border-slate-700 rounded-lg shadow-lg z-20 p-1';
 }
 
-/** Menu item classes. @param {boolean} destructive — rose emphasis for destructive actions. */
+/** Menu item classes: flex row so icon and text stay on one line. @param {boolean} destructive — rose emphasis for destructive actions. */
 export function actionMenuItemClass(destructive = false) {
-  return `w-full text-left px-3 py-2 text-xs rounded-md ${destructive ? 'hover:bg-rose-900/30 text-rose-300' : 'hover:bg-slate-700 text-slate-200'}`;
+  return `flex w-full items-center gap-2 text-left px-3 py-2 text-xs rounded-md ${destructive ? 'hover:bg-rose-900/30 text-rose-300' : 'hover:bg-slate-700 text-slate-200'}`;
 }

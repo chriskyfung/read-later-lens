@@ -71,6 +71,7 @@ describe('sidebar folder helpers', () => {
     expect(html).toContain('role="menu"');
     expect(html).toContain('data-action-menu-item');
     expect(html).toContain('刪除檔案');
+    expect(html).toContain('flex w-full items-center gap-2'); // icon + text on one row
     expect(html).toContain('pointer-coarse:min-h-11');
     expect(html).toContain('data-lucide="ellipsis"');
   });
