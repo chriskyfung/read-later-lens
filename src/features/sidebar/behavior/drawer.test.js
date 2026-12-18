@@ -155,6 +155,15 @@ describe('sidebar drawer open/close', () => {
       expect(isSidebarDrawerOpen()).toBe(false);
     });
 
+    it('Escape is ignored when it was already handled by an open action menu', () => {
+      openSidebarDrawer();
+      const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+      event.preventDefault = vi.fn();
+      Object.defineProperty(event, 'defaultPrevented', { value: true, configurable: true });
+      document.dispatchEvent(event);
+      expect(isSidebarDrawerOpen()).toBe(true);
+    });
+
     it('Tab traps focus inside the open drawer', () => {
       const trapSpy = vi.spyOn(dom, 'trapFocus');
       openSidebarDrawer();

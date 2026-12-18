@@ -28,6 +28,7 @@ import {
   registerSidebarDrawerListeners,
   updateStorageUsageUI,
 } from '@/features/sidebar';
+import { registerActionMenuDelegation } from '@/components/actionMenu';
 import {
   mountWorkspace,
   initWorkspaceActions,
@@ -137,6 +138,7 @@ async function boot() {
   registerHeaderListeners();
   registerSidebarListeners();
   registerSidebarDrawerListeners();
+  registerActionMenuDelegation();
   registerWorkspaceListeners();
   registerTrashListeners();
   registerModalListeners();

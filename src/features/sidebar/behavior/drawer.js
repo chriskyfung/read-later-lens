@@ -8,14 +8,15 @@
  *
  *  The drawer is deliberately *not* part of the modal layer stack
  *  (src/utils/dom/layerStack.js): it is closed before any modal opens, and
- *  Escape yields to an open modal layer via stackDepth() === 0. Focus is
- *  trapped inside the drawer with the shared trapFocus helper.
+ *  Escape yields to an open modal layer via stackDepth() === 0 and to an open
+ *  action menu via its defaultPrevented guard. Focus is trapped inside the
+ *  drawer with the shared trapFocus helper.
  */
 
 import { setElementsInert, stackDepth, trapFocus } from '@/utils/dom';
 import { HEADER_IDS } from '@/features/header';
 import { SIDEBAR_IDS } from './constants.js';
-import { closeActionMenus } from '@/components/actionMenu';
+import { closeActionMenus, isActionMenuOpen } from '@/components/actionMenu';
 
 /** Inert targets while the drawer is open: header and workspace root. */
 const BG_IDS = [HEADER_IDS.appHeader, 'appWorkspace']; // appWorkspace = WORKSPACE_IDS.WORKSPACE
@@ -70,6 +71,7 @@ export function openSidebarDrawer() {
 
 export function closeSidebarDrawer({ restoreFocus = true } = {}) {
   if (!open) return;
+  closeActionMenus();
   const el = aside();
   if (el) {
     el.classList.remove(...OPENED);
@@ -97,6 +99,7 @@ export function toggleSidebarDrawer() {
 }
 
 function onKeydown(event) {
+  if (event.defaultPrevented || isActionMenuOpen()) return;
   if (!open) return;
   if (event.key === 'Escape') {
     // An open modal layer owns Escape; the drawer stays closed underneath it.
