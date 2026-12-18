@@ -19,17 +19,47 @@
  *  - tag cloud (dynamic)    → ../behavior/tags.js
  */
 
+import { SIDEBAR_IDS } from '../behavior/constants.js';
 import { sidebarFoldersSectionHtml } from './sections/folders.js';
 import { sidebarLanguageFiltersSectionHtml } from './sections/languageFilters.js';
 import { sidebarTagCloudSectionHtml } from './sections/tags.js';
 import { sidebarStorageSectionHtml } from './sections/storage.js';
 
-/** @returns {string} The sidebar markup. */
+/** @returns {string} The sidebar markup.
+ *
+ *  Below lg this is an off-canvas drawer (fixed, invisible off-screen by
+ *  default) with a backdrop and a drawer-only header; at lg the lg: layer
+ *  restores the static translucent monolith sidebar. The drawer header lives
+ *  inside the single overflow-y scroll and is hidden at lg.
+ */
 export function sidebarHtml() {
   return `
-    <!-- Left Sidebar -->
+    <div id="${SIDEBAR_IDS.sidebarBackdrop}" aria-hidden="true"
+      class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Left Sidebar (off-canvas drawer below lg) -->
     <aside
-      class="w-72 bg-slate-800/50 border-r border-slate-700/80 flex flex-col shrink-0 overflow-y-auto p-4 gap-6">
+      id="${SIDEBAR_IDS.sidebar}"
+      aria-label="篩選與來源"
+      class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-800 border-r border-slate-700/80
+             flex flex-col shrink-0 overflow-y-auto overscroll-contain p-4 gap-6 shadow-2xl
+             invisible -translate-x-full transition-[transform,visibility] duration-200 ease-out
+             motion-reduce:transition-none
+             lg:static lg:inset-auto lg:z-auto lg:max-w-none lg:bg-slate-800/50 lg:shadow-none
+             lg:visible lg:translate-x-0 lg:transition-none lg:overscroll-auto">
+
+      <!-- Drawer chrome: visible below lg, display:none at lg -->
+      <div id="sidebarDrawerHeader"
+        class="sticky top-0 z-10 -mx-4 -mt-4 px-4 py-3 bg-slate-800/95 backdrop-blur-sm
+               border-b border-slate-700/80 flex items-center justify-between lg:hidden">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">篩選與來源</h2>
+        <button id="${SIDEBAR_IDS.sidebarCloseBtn}" type="button" aria-label="關閉篩選選單"
+          class="text-slate-400 hover:text-white p-1 -mr-1 rounded-lg
+                 pointer-coarse:p-2.5 pointer-coarse:-mr-2
+                 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <i class="size-5" data-lucide="x"></i>
+        </button>
+      </div>
 
 ${sidebarFoldersSectionHtml()}
 
