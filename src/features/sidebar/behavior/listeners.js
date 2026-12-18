@@ -35,7 +35,7 @@ export function registerSidebarListeners() {
     if (deleteBtn) {
       // Deleting from the row action menu: close it before the action so the
       // stopPropagation() below doesn't leave an open menu behind.
-      if (deleteBtn.closest(`[${ACTION_MENU_ATTRS.root}]`)) closeActionMenus();
+      if (deleteBtn.closest?.(`[${ACTION_MENU_ATTRS.root}]`)) closeActionMenus();
       await confirmDeleteFolder(e, deleteBtn.dataset.deleteFolder);
       return;
     }
