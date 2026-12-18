@@ -30,16 +30,16 @@ export function headerActionMenuHtml() {
       </button>
       <div data-action-menu-panel role="menu" class="${actionMenuPanelClass()}">
         <button type="button" role="menuitem" data-action-menu-item data-header-action="import"
-          class="${actionMenuItemClass(false)} flex items-center gap-2 pointer-coarse:min-h-11">
+          class="${actionMenuItemClass(false)} pointer-coarse:min-h-11">
           <i class="size-4" data-lucide="file-input"></i> 匯入
         </button>
         <button type="button" role="menuitem" data-action-menu-item data-header-action="export"
-          class="${actionMenuItemClass(false)} flex items-center gap-2 pointer-coarse:min-h-11">
+          class="${actionMenuItemClass(false)} pointer-coarse:min-h-11">
           <i class="size-4" data-lucide="file-output"></i> 匯出
         </button>
         <hr class="border-slate-700 my-1" role="separator">
         <button type="button" role="menuitem" data-action-menu-item data-header-action="clear-cache"
-          class="${actionMenuItemClass(true)} flex items-center gap-2 pointer-coarse:min-h-11">
+          class="${actionMenuItemClass(true)} pointer-coarse:min-h-11">
           <i class="size-4" data-lucide="trash"></i> 清除本地快取
         </button>
       </div>
