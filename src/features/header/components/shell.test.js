@@ -90,7 +90,8 @@ describe('mountHeader — markup parity', () => {
     expect(html()).toContain('data-lucide="trash"'); // clear-cache icon
     // Destructive emphasis below sm; original slate chrome from sm up.
     expect(html()).toContain('bg-rose-900/30 hover:bg-rose-900/50 text-rose-200');
-    expect(html()).toContain('pointer-coarse:min-h-11');
+    expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
+    expect(html()).toContain('inline-flex items-center justify-center');
     expect(html()).toContain('sm:bg-slate-700 sm:hover:bg-slate-600 sm:text-slate-300');
   });
 
