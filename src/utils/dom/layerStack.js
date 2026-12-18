@@ -18,6 +18,8 @@
  * readerModal -> similarityModal -> dom.js cycle.
  */
 
+import { setElementsInert } from './inert.js';
+
 /** Base z-index for overlays (the markup ships with Tailwind `z-50`). */
 export const MODAL_Z_BASE = 50;
 
@@ -93,10 +95,7 @@ export function topLayer() {
  * @param {boolean} inert
  */
 function setBackgroundInert(inert) {
-  BACKGROUND_IDS.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el && 'inert' in el) el.inert = inert;
-  });
+  setElementsInert(BACKGROUND_IDS, inert);
 }
 
 /**
