@@ -91,7 +91,9 @@ describe('mountSidebar — markup parity', () => {
     expect(html()).toContain('其他');
     // The ALL pill starts active, the rest inactive (monolith classes).
     expect(html()).toMatch(/data-lang="ALL"\s*\n?\s*class="lang-btn active /);
-    expect(html()).toContain('lang-btn text-xs px-2.5 py-1 rounded-md bg-slate-700');
+    expect(html()).toContain(
+      'lang-btn text-xs px-2.5 py-1 pointer-coarse:py-1.5 rounded-md bg-slate-700',
+    );
   });
 
   it('keeps the tag cloud section with its empty-state hint', () => {

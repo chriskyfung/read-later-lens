@@ -106,10 +106,17 @@ export function renderSidebarFolders() {
       btn.dataset.selectFolder = file.id;
       btn.innerHTML = sidebarFolderItemHtml({ file, count });
       // Both the fine-pointer hover trash and the coarse-pointer menu item
-      // carry the file id.
-      btn.querySelectorAll(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`).forEach((deleteBtn) => {
-        deleteBtn.dataset.deleteFolder = file.id;
-      });
+      // carry the file id. Some test-stub DOMs implement querySelector but a
+      // crude querySelectorAll, so cover the first match as a fallback.
+      const deleteBtns = btn.querySelectorAll(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`);
+      if (deleteBtns.length) {
+        deleteBtns.forEach((deleteBtn) => {
+          deleteBtn.dataset.deleteFolder = file.id;
+        });
+      } else {
+        const first = btn.querySelector(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`);
+        if (first) first.dataset.deleteFolder = file.id;
+      }
       folderList.appendChild(btn);
     });
 

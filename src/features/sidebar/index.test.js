@@ -131,7 +131,7 @@ describe('renderSidebarFolders', () => {
     expect(els.totalSourceCount.innerText).toBe('3');
     expect(els.allCountBadge.innerText).toBe('3');
     expect(els.allFolderBtn.className).toBe(
-      'folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30',
+      'folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 pointer-coarse:min-h-11',
     );
     const rows = els.folderList.children;
     expect(rows).toHaveLength(3);
@@ -209,7 +209,7 @@ describe('renderSidebarFolders', () => {
       'bg-indigo-600/20 text-indigo-300 border-indigo-500/30',
     );
     expect(els.allFolderBtn.className).toBe(
-      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50',
+      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50 pointer-coarse:min-h-11',
     );
     expect(els.totalSourceCount.innerText).toBe('1');
     expect(els.allCountBadge.innerText).toBe('0');
@@ -228,10 +228,10 @@ describe('renderTagCloud', () => {
       '#news (2)',
     ]);
     expect(els.tagFilterCloud.children[0].className).toBe(
-      'text-[11px] px-2 py-0.5 rounded-full border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700',
+      'text-[11px] px-2 py-0.5 pointer-coarse:py-1 rounded-full border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700',
     );
     expect(els.tagFilterCloud.children[2].className).toBe(
-      'text-[11px] px-2 py-0.5 rounded-full border transition bg-indigo-600 text-white border-indigo-400 font-semibold',
+      'text-[11px] px-2 py-0.5 pointer-coarse:py-1 rounded-full border transition bg-indigo-600 text-white border-indigo-400 font-semibold',
     );
     renderTagCloud();
     expect(els.tagFilterCloud.children).toHaveLength(3);

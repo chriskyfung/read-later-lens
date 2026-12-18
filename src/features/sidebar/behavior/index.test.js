@@ -123,17 +123,17 @@ describe('SIDEBAR_IDS', () => {
       languageFilters: 'languageFilters',
       storageUsageText: 'storageUsageText',
       storageProgressBar: 'storageProgressBar',
+      // Off-canvas drawer chrome (below lg), rendered by the panel.
+      sidebar: 'appSidebar',
+      sidebarBackdrop: 'sidebarBackdrop',
+      sidebarCloseBtn: 'sidebarCloseBtn',
+      sidebarDrawerHeader: 'sidebarDrawerHeader',
     });
   });
 
-  it('agrees with the ids rendered by the sidebar markup sections', async () => {
-    const sections = await Promise.all([
-      import('../components/sections/folders.js'),
-      import('../components/sections/languageFilters.js'),
-      import('../components/sections/tags.js'),
-      import('../components/sections/storage.js'),
-    ]);
-    const markup = sections.map((m) => Object.values(m)[0]()).join('\n');
+  it('agrees with the ids rendered by the sidebar panel markup', async () => {
+    const { sidebarHtml } = await import('../components/panel.js');
+    const markup = sidebarHtml();
     Object.values(SIDEBAR_IDS).forEach((id) => {
       expect(markup).toContain(`id="${id}"`);
     });
