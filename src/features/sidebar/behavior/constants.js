@@ -12,6 +12,14 @@
  * ../components/sections/*.js.
  */
 export const SIDEBAR_IDS = {
+  /** Off-canvas drawer shell (below lg); static sidebar at lg. */
+  sidebar: 'appSidebar',
+  /** Opaque backdrop behind an open drawer. */
+  sidebarBackdrop: 'sidebarBackdrop',
+  /** Drawer header close button (below lg). */
+  sidebarCloseBtn: 'sidebarCloseBtn',
+  /** Drawer header showing the section title (below lg). */
+  sidebarDrawerHeader: 'sidebarDrawerHeader',
   folderList: 'folderList',
   allFolderBtn: 'allFolderBtn',
   totalSourceCount: 'totalSourceCount',

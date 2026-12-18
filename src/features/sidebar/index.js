@@ -18,6 +18,11 @@ export {
   initSidebarActions,
   renderSidebar,
   registerSidebarListeners,
+  registerSidebarDrawerListeners,
+  openSidebarDrawer,
+  closeSidebarDrawer,
+  toggleSidebarDrawer,
+  isSidebarDrawerOpen,
   updateStorageUsageUI,
   updateQueueBadge,
 } from './behavior';
