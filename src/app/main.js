@@ -20,6 +20,7 @@ import {
   mountHeader,
   initHeader as initHeaderBehavior,
   registerHeaderListeners,
+  registerHeaderActionMenuListeners,
 } from '@/features/header';
 import {
   mountSidebar,
@@ -53,6 +54,7 @@ import {
   Letters,
   Orbit,
   ExternalLink,
+  EllipsisVertical,
   Trash,
   X,
   Heart,
@@ -94,6 +96,7 @@ async function boot() {
       Letters,
       Orbit,
       ExternalLink,
+      EllipsisVertical,
       Trash,
       X,
       Heart,
@@ -136,6 +139,7 @@ async function boot() {
     render: renderAll,
   });
   registerHeaderListeners();
+  registerHeaderActionMenuListeners();
   registerSidebarListeners();
   registerSidebarDrawerListeners();
   registerActionMenuDelegation();

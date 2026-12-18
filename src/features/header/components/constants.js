@@ -19,4 +19,6 @@ export const HEADER_IDS = {
   searchHelpBtn: 'searchHelpBtn',
   // Off-canvas sidebar drawer toggle (mounted in the header below lg).
   sidebarToggleBtn: 'sidebarToggleBtn',
+  // More actions menu trigger (mounted below sm).
+  actionsMenuBtn: 'actionsMenuBtn',
 };

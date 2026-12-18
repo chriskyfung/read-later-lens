@@ -12,7 +12,7 @@
 import { HEADER_IDS } from './constants.js';
 import { headerBrandingHtml } from './branding.js';
 import { headerSearchBarHtml } from './searchBar.js';
-import { headerActionsHtml } from './actions.js';
+import { headerActionMenuHtml } from './actionMenu.js';
 
 /** @returns {string} The header markup. */
 export function headerHtml() {
@@ -39,9 +39,7 @@ ${headerBrandingHtml()}
 ${headerSearchBarHtml()}
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-${headerActionsHtml()}
-    </div>
+${headerActionMenuHtml()}
   </header>
 `;
 }
