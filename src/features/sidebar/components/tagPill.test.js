@@ -20,10 +20,10 @@ describe('sidebar tag helpers', () => {
 
   it('exports the selected/unselected pill classes', () => {
     expect(sidebarTagPillClass(true)).toBe(
-      'text-[11px] px-2 py-0.5 rounded-full border transition bg-indigo-600 text-white border-indigo-400 font-semibold',
+      'text-[11px] px-2 py-0.5 pointer-coarse:py-1 rounded-full border transition bg-indigo-600 text-white border-indigo-400 font-semibold',
     );
     expect(sidebarTagPillClass(false)).toBe(
-      'text-[11px] px-2 py-0.5 rounded-full border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700',
+      'text-[11px] px-2 py-0.5 pointer-coarse:py-1 rounded-full border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700',
     );
   });
 

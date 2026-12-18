@@ -23,7 +23,7 @@ export function sidebarTagCloudEmptyStateHtml() {
  * @returns {string}
  */
 export function sidebarTagPillClass(isSelected) {
-  return `text-[11px] px-2 py-0.5 rounded-full border transition ${
+  return `text-[11px] px-2 py-0.5 pointer-coarse:py-1 rounded-full border transition ${
     isSelected
       ? 'bg-indigo-600 text-white border-indigo-400 font-semibold'
       : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'

@@ -9,7 +9,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { initSidebarActions } from './deps.js';
 import { registerSidebarListeners } from './listeners.js';
-import { setBookmarks, setSelectedIds } from '@/core/state';
+import { activeFolder, setBookmarks, setSelectedIds } from '@/core/state';
+import { FOLDER_ALL } from './constants.js';
 import { MODAL_Z_BASE } from '@/utils/dom';
 
 vi.mock('@/core/persistence', async (importOriginal) => ({
@@ -25,7 +26,15 @@ function mountAppDom() {
     '<div id="trashList"></div>' +
     '<div id="trashSummary"></div>' +
     '</div>' +
-    '<div id="bookmarkCardsGrid"></div>';
+    '<div id="bookmarkCardsGrid"></div>' +
+    '<div id="folderList">' +
+    '<div data-select-folder="F1" class="folder-btn group">' +
+    '<span>Export.csv</span>' +
+    '<div data-action-menu class="relative shrink-0">' +
+    '<button data-action-menu-trigger>⋮</button>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
 }
 
 beforeEach(() => {
@@ -70,5 +79,20 @@ describe('trash folder row (real DOM)', () => {
     // Grid + sidebar stay exactly as the current view left them; the trash
     // view is owned by the modal, not by a grid tab.
     expect(document.getElementById('bookmarkCardsGrid').children.length).toBe(0);
+  });
+});
+
+describe('action menu guard', () => {
+  it('tapping the row action menu does not select the folder', () => {
+    const renderFn = vi.fn();
+    initSidebarActions({ persist: vi.fn(async () => {}), render: renderFn });
+    registerSidebarListeners();
+
+    const folderList = document.getElementById('folderList');
+    const trigger = folderList.querySelector('[data-action-menu-trigger]');
+    trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(renderFn).not.toHaveBeenCalled();
+    expect(activeFolder).toBe(FOLDER_ALL);
   });
 });

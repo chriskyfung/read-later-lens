@@ -26,7 +26,7 @@ import {
 } from './constants.js';
 import { partitionBookmarks, countActiveByFolder } from './service.js';
 import { getQueueLength } from '@/features/readingQueue';
-import { createIcons, GalleryVerticalEnd, ListClock, Trash } from 'lucide';
+import { createIcons, Ellipsis, GalleryVerticalEnd, ListClock, Trash } from 'lucide';
 
 /**
  * Fallback policy: with an empty trash, the TRASH pseudo-row shows nothing, so
@@ -105,11 +105,15 @@ export function renderSidebarFolders() {
 
       btn.dataset.selectFolder = file.id;
       btn.innerHTML = sidebarFolderItemHtml({ file, count });
-      btn.querySelector(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`).dataset.deleteFolder = file.id;
+      // Both the fine-pointer hover trash and the coarse-pointer menu item
+      // carry the file id.
+      btn.querySelectorAll(`[${SIDEBAR_DATA_ATTRS.deleteFolder}]`).forEach((deleteBtn) => {
+        deleteBtn.dataset.deleteFolder = file.id;
+      });
       folderList.appendChild(btn);
     });
 
-    createIcons({ icons: { Trash, GalleryVerticalEnd, ListClock }, root: folderList });
+    createIcons({ icons: { Trash, GalleryVerticalEnd, ListClock, Ellipsis }, root: folderList });
   }
 }
 
