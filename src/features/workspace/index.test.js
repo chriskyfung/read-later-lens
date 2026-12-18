@@ -115,13 +115,17 @@ describe('controlBar — markup parity', () => {
   });
 
   it('wraps into a scrollable tab strip below lg and restores the desktop row at lg', () => {
-    expect(html()).toContain('flex flex-wrap items-center justify-between gap-x-2 gap-y-2');
-    // Class string is split across lines in the template literal; check parts separately.
+    expect(html()).toContain('flex flex-wrap items-center justify-center gap-x-2 gap-y-2');
     expect(html()).toContain('max-w-full min-w-0 overflow-x-auto overscroll-x-contain');
-    expect(html()).toContain('lg:flex-nowrap lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3');
-    expect(html()).toContain('flex flex-wrap items-center gap-2 sm:gap-3');
+    expect(html()).toContain('pb-2 sm:pb-1');
+    expect(html()).toContain(
+      'lg:flex-nowrap lg:justify-between lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3',
+    );
+    expect(html()).toContain('flex flex-wrap items-center justify-center gap-2 sm:gap-3');
     expect(html()).not.toContain('max-sm:');
     expect(html()).not.toContain('max-lg:');
+    // No stray quote leaking into the linkage tab class attribute.
+    expect(html()).not.toContain('gap-1""');
     // All four tabs must never shrink and never wrap so they stay on one line.
     expect((html().match(/shrink-0/g) || []).length).toBeGreaterThanOrEqual(4);
     expect((html().match(/whitespace-nowrap/g) || []).length).toBeGreaterThanOrEqual(4);
