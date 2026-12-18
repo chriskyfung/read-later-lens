@@ -19,7 +19,7 @@ export function controlBarHtml() {
                  lg:flex-nowrap lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3">
         <!-- View Mode Tabs -->
         <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700
-                 max-w-full overflow-x-auto">
+                 max-w-full min-w-0 overflow-x-auto overscroll-x-contain">
           <button data-tab="bookmarks"
             class="main-tab active shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold text-white bg-indigo-600 shadow-sm">
             書籤列表 (<span id="${WORKSPACE_IDS.FILTERED_COUNT}">0</span>)
@@ -33,7 +33,7 @@ export function controlBarHtml() {
             <i class="size-3" data-lucide="letters"></i> 文字雲
           </button>
           <button data-tab="linkage"
-            class="main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1"">
+            class="main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1"">
             <i class="size-3" data-lucide="graph-star"></i> 概念關聯網
           </button>
         </div>
