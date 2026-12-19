@@ -158,7 +158,11 @@ describe('panelWordcloud — markup parity', () => {
   it('keeps the hidden panel, intro card and container', () => {
     expect(html()).toMatch(/id="panelWordcloud" class="tab-panel hidden h-full flex flex-col">/);
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="letters"></i> 關鍵字文字雲 (Word Cloud Analytics)',
+      'class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 sm:p-5 mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4 z-10"',
+    );
+    expect(html()).toContain('<div class="min-w-0 flex-1">');
+    expect(html()).toContain(
+      '<i class="size-4 shrink-0" data-lucide="letters"></i> 關鍵字文字雲 (Word Cloud Analytics)',
     );
     expect(html()).toContain('N-Gram 斷詞分析');
     expect(html()).toContain('id="wordCloudContainer"');
