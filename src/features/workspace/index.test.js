@@ -224,8 +224,17 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('title="顯示全部節點"'); // fit-all-nodes control
     expect(html()).toContain('重置視圖');
     expect(html()).toContain('<div class="flex flex-wrap items-center gap-2 shrink-0">');
+    // Coarse-pointer touch targets and accessible names on the toolbar.
+    expect(html()).toContain('id="zoomInBtn" type="button" aria-label="放大"');
+    expect(html()).toContain('id="zoomOutBtn" type="button" aria-label="縮小"');
+    expect(html()).toContain('id="fitAllNodesBtn" type="button" aria-label="顯示全部節點"');
+    expect(html()).toContain('id="linkageSettingsBtn" type="button" aria-label="關聯圖設定"');
+    expect(html()).toContain('id="resetGraphBtn" type="button"');
     expect(html()).toContain(
-      'class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0"',
+      'inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11"',
+    );
+    expect(html()).toContain(
+      'class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11"',
     );
     expect(html()).toContain('data-lucide="zoom-in"'); // zoom-in control icon
     expect(html()).toContain('data-lucide="zoom-out"'); // zoom-out control icon

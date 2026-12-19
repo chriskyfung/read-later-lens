@@ -23,7 +23,7 @@ export function wordCloudControlsHtml(settings) {
         <label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>
         <select
           id="wordCloudWeighting"
-          class="text-xs bg-slate-700 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:ring-2 focus:ring-indigo-500"
+          class="text-xs bg-slate-700 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11"
         >
           ${options}
         </select>
