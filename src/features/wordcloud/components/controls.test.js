@@ -50,4 +50,11 @@ describe('wordCloudControlsHtml', () => {
       '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>',
     );
   });
+
+  it('gives the weighting select a coarse-pointer touch target and focus-visible ring', () => {
+    const html = wordCloudControlsHtml({ weighting: 'auto' });
+    expect(html).toContain(
+      'class="text-xs bg-slate-700 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11"',
+    );
+  });
 });

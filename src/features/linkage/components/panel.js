@@ -19,19 +19,22 @@ export function panelLinkageHtml() {
               <p class="text-xs text-slate-400">依據共用關鍵字與域名建立拓撲。節點大小代表關聯度，顏色代表域名。支援滾輪縮放與拖曳。</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button id="zoomInBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="放大">
+              <button id="zoomInBtn" type="button" aria-label="放大"
+                class="inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11" title="放大">
                 <i class="size-4" data-lucide="zoom-in"></i>
               </button>
-              <button id="zoomOutBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="縮小">
+              <button id="zoomOutBtn" type="button" aria-label="縮小"
+                class="inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11" title="縮小">
                 <i class="size-4" data-lucide="zoom-out"></i>
               </button>
-              <button id="fitAllNodesBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="顯示全部節點">
+              <button id="fitAllNodesBtn" type="button" aria-label="顯示全部節點"
+                class="inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11" title="顯示全部節點">
                 <i class="size-4" data-lucide="maximize"></i>
               </button>
-              <button id="resetGraphBtn"
-                class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0">重置視圖</button>
-              <button id="linkageSettingsBtn"
-                class="bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg" title="關聯圖設定">
+              <button id="resetGraphBtn" type="button"
+                class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11">重置視圖</button>
+              <button id="linkageSettingsBtn" type="button" aria-label="關聯圖設定"
+                class="inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11" title="關聯圖設定">
                 <i class="size-4" data-lucide="sliders-horizontal"></i>
               </button>
             </div>
