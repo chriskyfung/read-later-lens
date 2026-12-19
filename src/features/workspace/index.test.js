@@ -106,7 +106,7 @@ describe('controlBar — markup parity', () => {
     expect(html()).toContain('<i class="size-3" data-lucide="letters"></i> 文字雲');
     expect(html()).toContain('<i class="size-3" data-lucide="chart-bar-decreasing"></i> 域名統計');
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+      '<i class="size-4 shrink-0" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
     );
     expect(html()).toMatch(/data-tab="bookmarks"\s*\n?\s*class="main-tab active /);
     expect(html()).toContain(
@@ -207,7 +207,14 @@ describe('panelLinkage — markup parity', () => {
       /id="panelLinkage" class="tab-panel hidden h-full flex flex-col relative">/,
     );
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+      'class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4 z-10"',
+    );
+    expect(html()).toContain('<div class="min-w-0 flex-1">');
+    expect(html()).toContain(
+      '<i class="size-4 shrink-0" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+    );
+    expect(html()).toContain(
+      '依據共用關鍵字與域名建立拓撲。節點大小代表關聯度，顏色代表域名。支援滾輪縮放與拖曳。',
     );
     expect(html()).toContain('id="zoomInBtn"');
     expect(html()).toContain('id="zoomOutBtn"');
@@ -216,6 +223,10 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('title="縮小"');
     expect(html()).toContain('title="顯示全部節點"'); // fit-all-nodes control
     expect(html()).toContain('重置視圖');
+    expect(html()).toContain('<div class="flex flex-wrap items-center gap-2 shrink-0">');
+    expect(html()).toContain(
+      'class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0"',
+    );
     expect(html()).toContain('data-lucide="zoom-in"'); // zoom-in control icon
     expect(html()).toContain('data-lucide="zoom-out"'); // zoom-out control icon
     expect(html()).toContain('data-lucide="maximize"'); // fit-all-nodes control icon
