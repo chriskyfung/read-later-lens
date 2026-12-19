@@ -18,9 +18,9 @@ export function wordCloudControlsHtml(settings) {
       }>${opt.label}</option>`,
   ).join('');
   return `
-    <div class="word-cloud-controls flex flex-col items-center gap-2 text-xs">
-      <div class="flex items-center gap-2">
-        <label class="text-slate-300" for="wordCloudWeighting">排序依據</label>
+    <div class="word-cloud-controls flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 md:flex-col md:items-center md:justify-center">
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>
         <select
           id="wordCloudWeighting"
           class="text-xs bg-slate-700 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:ring-2 focus:ring-indigo-500"
@@ -28,6 +28,6 @@ export function wordCloudControlsHtml(settings) {
           ${options}
         </select>
       </div>
-      <span id="wordCloudModeLabel" class="text-slate-400"></span>
+      <span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>
     </div>`;
 }
