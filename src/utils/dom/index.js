@@ -21,6 +21,8 @@ export {
 
 export { focusableWithin, trapFocus } from './focus.js';
 
+export { setElementsInert } from './inert.js';
+
 export { escapeHtml, safeUrl } from './escape.js';
 
 export { on } from './bind.js';
