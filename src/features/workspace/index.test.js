@@ -157,13 +157,16 @@ describe('controlBar — markup parity', () => {
 describe('panelBookmarks — markup parity', () => {
   it('keeps the select-all row, cards grid and empty state', () => {
     expect(html()).toContain('id="panelBookmarks"');
-    expect(html()).toMatch(/id="panelBookmarks" class="tab-panel">/); // visible at start
+    expect(html()).toMatch(/id="panelBookmarks" class="tab-panel @container">/); // visible at start
     expect(html()).toContain('id="selectAllCheckbox"');
     expect(html()).toContain('全選本頁書籤');
     expect(html()).toContain('id="activeFilterSummary"');
     expect(html()).toContain('顯示全部資料');
     expect(html()).toContain('id="bookmarkCardsGrid"');
-    expect(html()).toContain('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4');
+    expect(html()).toMatch(/grid grid-cols-1 .* gap-4/s);
+    expect(html()).toMatch(
+      /grid-cols-1 @min-\[30rem\]:grid-cols-2 @4xl:grid-cols-3 @min-\[108rem\]:grid-cols-4/,
+    );
     expect(html()).toContain('id="emptyState"');
     expect(html()).toContain('尚未載入書籤或未找到符合的資料');
     expect(html()).toContain(
