@@ -17,4 +17,6 @@ export const HEADER_IDS = {
   saveBackBtn: 'saveBackBtn',
   // Search help button
   searchHelpBtn: 'searchHelpBtn',
+  // More actions menu trigger (mounted below sm).
+  actionsMenuBtn: 'actionsMenuBtn',
 };

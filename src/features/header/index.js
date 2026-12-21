@@ -12,6 +12,7 @@ export {
   initHeaderDeps as initHeader,
   getDeps,
   registerHeaderListeners,
+  registerHeaderActionMenuListeners,
   setSearchInputValue,
   SEARCH_DEBOUNCE_MS,
 } from './behavior';

@@ -8,5 +8,6 @@
 
 export { initHeaderDeps, getDeps } from './deps.js';
 export { registerHeaderListeners } from './listeners.js';
+export { registerHeaderActionMenuListeners } from './actionMenu.js';
 export { setSearchInputValue } from './actions.js';
 export { SEARCH_DEBOUNCE_MS } from './constants.js';
