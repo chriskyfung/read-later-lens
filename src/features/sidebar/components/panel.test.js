@@ -38,7 +38,20 @@ describe('mountSidebar — markup parity', () => {
 
   it('keeps the aside chrome and folders section', () => {
     expect(html()).toContain('<aside');
-    expect(html()).toContain('w-72 bg-slate-800/50 border-r border-slate-700/80');
+    expect(html()).toContain('id="appSidebar"');
+    expect(html()).toContain('aria-label="篩選與來源"');
+    // Base (below lg): off-canvas drawer, invisible off-screen.
+    expect(html()).toContain('w-72 max-w-[85vw] bg-slate-800 border-r border-slate-700/80');
+    expect(html()).toContain('fixed inset-y-0 left-0 z-40');
+    expect(html()).toContain('invisible -translate-x-full');
+    expect(html()).toContain('transition-[transform,visibility] duration-200 ease-out');
+    expect(html()).toContain('overscroll-contain p-4 gap-6 shadow-2xl');
+    // lg: restores the static translucent monolith sidebar.
+    expect(html()).toContain('lg:static lg:inset-auto lg:z-auto lg:max-w-none');
+    expect(html()).toContain('lg:bg-slate-800/50 lg:shadow-none');
+    expect(html()).toContain('lg:visible lg:translate-x-0 lg:transition-none lg:overscroll-auto');
+    // No max-* viewport downgrades in the shell.
+    expect(html()).not.toMatch(/\bmax-(sm|md|lg|xl|2xl):/);
     expect(html()).toContain('資料夾 / 來源檔案');
     expect(html()).toContain('id="folderList"');
     expect(html()).toContain('id="totalSourceCount"');
@@ -47,6 +60,23 @@ describe('mountSidebar — markup parity', () => {
     expect(html()).toContain('id="allCountBadge"');
     expect(html()).toContain('全部書籤 (All Items)');
     expect(html()).toContain('data-lucide="gallery-vertical-end"'); // folder svg
+  });
+
+  it('keeps the drawer backdrop and drawer header chrome below lg', () => {
+    expect(html()).toContain('id="sidebarBackdrop"');
+    expect(html()).toContain('hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden');
+    expect(html()).toContain('id="sidebarDrawerHeader"');
+    expect(html()).toContain('篩選與來源');
+    expect(html()).toContain('id="sidebarCloseBtn"');
+    expect(html()).toContain('aria-label="關閉篩選選單"');
+    expect(html()).toContain('data-lucide="x"');
+    // Square base (32px), coarse square (44px), icon centered.
+    expect(html()).toContain('inline-flex items-center justify-center size-8 -mr-1 rounded-lg');
+    expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
+    // The drawer header sits before the folders marker inside the single scroll.
+    expect(html().indexOf('id="sidebarDrawerHeader"')).toBeLessThan(
+      html().indexOf('資料夾 / 來源檔案'),
+    );
   });
 
   it('keeps all five language pills with their data-lang values and labels', () => {

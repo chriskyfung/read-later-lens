@@ -23,6 +23,14 @@ export function headerHtml() {
            flex flex-wrap items-center justify-between gap-x-3 gap-y-2 z-20 shrink-0
            lg:flex-nowrap lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="${HEADER_IDS.sidebarToggleBtn}" type="button" aria-label="開啟篩選與來源"
+        aria-controls="appSidebar" aria-expanded="false"
+        class="lg:hidden inline-flex shrink-0 items-center justify-center p-2 -ml-2 rounded-lg
+               text-slate-300 hover:bg-slate-700/60
+               focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500
+               pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+        <i class="size-5" data-lucide="menu"></i>
+      </button>
 ${headerBrandingHtml()}
     </div>
 

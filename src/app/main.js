@@ -26,6 +26,7 @@ import {
   mountSidebar,
   initSidebarActions,
   registerSidebarListeners,
+  registerSidebarDrawerListeners,
   updateStorageUsageUI,
 } from '@/features/sidebar';
 import { registerActionMenuDelegation } from '@/components/actionMenu';
@@ -71,6 +72,7 @@ import {
   BookOpen,
   ListClock,
   ListPlus,
+  Menu,
 } from 'lucide';
 
 // Bind the central renderer so persist.js never imports shell.js (that edge
@@ -112,6 +114,7 @@ async function boot() {
       BookOpen,
       ListClock,
       ListPlus,
+      Menu,
     },
   });
   initHeaderBehavior({ render: renderAll, persistAndRender });
@@ -138,6 +141,7 @@ async function boot() {
   registerHeaderListeners();
   registerHeaderActionMenuListeners();
   registerSidebarListeners();
+  registerSidebarDrawerListeners();
   registerActionMenuDelegation();
   registerWorkspaceListeners();
   registerTrashListeners();

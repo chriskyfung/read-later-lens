@@ -135,6 +135,16 @@ describe('mountHeader — markup parity', () => {
     expect(html()).not.toMatch(/\bmax-(sm|md|lg|xl|2xl):/);
   });
 
+  it('renders the hamburger toggle wired to the sidebar drawer', () => {
+    expect(html()).toContain('id="sidebarToggleBtn"');
+    expect(html()).toContain('aria-label="開啟篩選與來源"');
+    expect(html()).toContain('aria-controls="appSidebar"');
+    expect(html()).toContain('aria-expanded="false"');
+    expect(html()).toContain('data-lucide="menu"');
+    expect(html()).toContain('lg:hidden'); // drawer is static at lg
+    expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
+  });
+
   it('shows the short brand below sm and the full bilingual title from sm up', () => {
     expect(html()).toContain('<span class="sm:hidden">Read Later Lens</span>');
     expect(html()).toContain('<span class="hidden sm:inline">稍後閱讀透鏡 Read Later Lens</span>');

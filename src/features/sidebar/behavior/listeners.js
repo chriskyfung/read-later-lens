@@ -14,6 +14,7 @@ import { openQueueModal } from '@/features/readingQueue';
 import { getDeps } from './deps.js';
 import { SIDEBAR_IDS, SIDEBAR_DATA_ATTRS, FOLDER_ALL } from './constants.js';
 import { selectFolder, confirmDeleteFolder } from './actions.js';
+import { closeSidebarDrawer } from './drawer.js';
 
 /**
  * Attach the all-bookmarks and language-filter listeners.
@@ -25,6 +26,7 @@ export function registerSidebarListeners() {
     const tag = pill.dataset.filterTag;
     state.setActiveTag(state.activeTag === tag ? null : tag);
     getDeps().render();
+    closeSidebarDrawer();
   });
   // Folder list — delegated select/delete
   document.getElementById(SIDEBAR_IDS.folderList)?.addEventListener('click', async (e) => {
@@ -36,6 +38,7 @@ export function registerSidebarListeners() {
     const selectBtn = e.target.closest(`[${SIDEBAR_DATA_ATTRS.selectFolder}]`);
     if (selectBtn) {
       selectFolder(selectBtn.dataset.selectFolder);
+      closeSidebarDrawer();
     }
   });
 
@@ -43,17 +46,20 @@ export function registerSidebarListeners() {
   document.getElementById(SIDEBAR_IDS.allFolderBtn)?.addEventListener('click', () => {
     state.setActiveFolder(FOLDER_ALL);
     getDeps().render();
+    closeSidebarDrawer();
   });
 
   // Trash (回收桶) row — opens the dedicated trash modal instead of switching
   // the pseudo-folder (the grid behind it stays mounted). See src/features/trash/behavior/.
   document.getElementById(SIDEBAR_IDS.trashFolderBtn)?.addEventListener('click', () => {
+    closeSidebarDrawer();
     // The modal opens on top of whatever is on screen.
     openTrashModal();
   });
 
   // Reading Queue (閱讀佇列) row — opens the dedicated queue modal.
   document.getElementById(SIDEBAR_IDS.queueFolderBtn)?.addEventListener('click', () => {
+    closeSidebarDrawer();
     openQueueModal();
   });
 
@@ -67,6 +73,7 @@ export function registerSidebarListeners() {
       e.target.classList.add('active', 'bg-indigo-600', 'text-white');
       state.setActiveLang(e.target.dataset.lang);
       getDeps().render();
+      closeSidebarDrawer();
     }
   });
 }

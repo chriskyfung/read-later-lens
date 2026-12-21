@@ -20,3 +20,10 @@ export { renderSidebar } from './view.js';
 export { selectFolder, confirmDeleteFolder, deleteFolder } from './actions.js';
 export { updateStorageUsageUI } from './storage.js';
 export { registerSidebarListeners } from './listeners.js';
+export {
+  openSidebarDrawer,
+  closeSidebarDrawer,
+  toggleSidebarDrawer,
+  isSidebarDrawerOpen,
+  registerSidebarDrawerListeners,
+} from './drawer.js';
