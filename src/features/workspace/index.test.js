@@ -50,7 +50,7 @@ describe('mountWorkspace — composition', () => {
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(html()).toMatch(
-      /^[\s\S]*<main class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">/,
+      /^[\s\S]*<main id="appWorkspace" class="flex-1 flex flex-col min-w-0 bg-slate-900 overflow-hidden">/,
     );
     expect(html()).toMatch(/<\/main>\s*$/);
   });
@@ -106,10 +106,29 @@ describe('controlBar — markup parity', () => {
     expect(html()).toContain('<i class="size-3" data-lucide="letters"></i> 文字雲');
     expect(html()).toContain('<i class="size-3" data-lucide="chart-bar-decreasing"></i> 域名統計');
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+      '<i class="size-4 shrink-0" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
     );
     expect(html()).toMatch(/data-tab="bookmarks"\s*\n?\s*class="main-tab active /);
-    expect(html()).toContain('main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400');
+    expect(html()).toContain(
+      'main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400',
+    );
+  });
+
+  it('wraps into a scrollable tab strip below lg and restores the desktop row at lg', () => {
+    expect(html()).toContain('flex flex-wrap items-center justify-center gap-x-2 gap-y-2');
+    expect(html()).toContain('max-w-full min-w-0 overflow-x-auto overscroll-x-contain');
+    expect(html()).toContain('pb-2 sm:pb-1');
+    expect(html()).toContain(
+      'lg:flex-nowrap lg:justify-between lg:gap-x-0 lg:gap-y-0 lg:px-6 lg:py-3',
+    );
+    expect(html()).toContain('flex flex-wrap items-center justify-center gap-2 sm:gap-3');
+    expect(html()).not.toContain('max-sm:');
+    expect(html()).not.toContain('max-lg:');
+    // No stray quote leaking into the linkage tab class attribute.
+    expect(html()).not.toContain('gap-1""');
+    // All four tabs must never shrink and never wrap so they stay on one line.
+    expect((html().match(/shrink-0/g) || []).length).toBeGreaterThanOrEqual(4);
+    expect((html().match(/whitespace-nowrap/g) || []).length).toBeGreaterThanOrEqual(4);
   });
 
   it('keeps the sort dropdown with all five options', () => {
@@ -158,7 +177,11 @@ describe('panelWordcloud — markup parity', () => {
   it('keeps the hidden panel, intro card and container', () => {
     expect(html()).toMatch(/id="panelWordcloud" class="tab-panel hidden h-full flex flex-col">/);
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="letters"></i> 關鍵字文字雲 (Word Cloud Analytics)',
+      'class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 sm:p-5 mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4 z-10"',
+    );
+    expect(html()).toContain('<div class="min-w-0 flex-1">');
+    expect(html()).toContain(
+      '<i class="size-4 shrink-0" data-lucide="letters"></i> 關鍵字文字雲 (Word Cloud Analytics)',
     );
     expect(html()).toContain('N-Gram 斷詞分析');
     expect(html()).toContain('id="wordCloudContainer"');
@@ -184,7 +207,14 @@ describe('panelLinkage — markup parity', () => {
       /id="panelLinkage" class="tab-panel hidden h-full flex flex-col relative">/,
     );
     expect(html()).toContain(
-      '<i class="size-4" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+      'class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4 z-10"',
+    );
+    expect(html()).toContain('<div class="min-w-0 flex-1">');
+    expect(html()).toContain(
+      '<i class="size-4 shrink-0" data-lucide="graph-star"></i> 書籤概念關聯圖 (D3 Force Graph)',
+    );
+    expect(html()).toContain(
+      '依據共用關鍵字與域名建立拓撲。節點大小代表關聯度，顏色代表域名。支援滾輪縮放與拖曳。',
     );
     expect(html()).toContain('id="zoomInBtn"');
     expect(html()).toContain('id="zoomOutBtn"');
@@ -193,6 +223,19 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('title="縮小"');
     expect(html()).toContain('title="顯示全部節點"'); // fit-all-nodes control
     expect(html()).toContain('重置視圖');
+    expect(html()).toContain('<div class="flex flex-wrap items-center gap-2 shrink-0">');
+    // Coarse-pointer touch targets and accessible names on the toolbar.
+    expect(html()).toContain('id="zoomInBtn" type="button" aria-label="放大"');
+    expect(html()).toContain('id="zoomOutBtn" type="button" aria-label="縮小"');
+    expect(html()).toContain('id="fitAllNodesBtn" type="button" aria-label="顯示全部節點"');
+    expect(html()).toContain('id="linkageSettingsBtn" type="button" aria-label="關聯圖設定"');
+    expect(html()).toContain('id="resetGraphBtn" type="button"');
+    expect(html()).toContain(
+      'inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11"',
+    );
+    expect(html()).toContain(
+      'class="bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11"',
+    );
     expect(html()).toContain('data-lucide="zoom-in"'); // zoom-in control icon
     expect(html()).toContain('data-lucide="zoom-out"'); // zoom-out control icon
     expect(html()).toContain('data-lucide="maximize"'); // fit-all-nodes control icon

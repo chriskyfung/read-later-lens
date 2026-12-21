@@ -12,6 +12,8 @@
 export const WORKSPACE_IDS = {
   /** The wrapper the workspace is mounted into. */
   APP_BODY: 'appBody',
+  /** The workspace shell root: <main> inside #appBody; also the drawer's inert target. */
+  WORKSPACE: 'appWorkspace',
   /** The scrolling viewport that holds the tab panels. */
   CONTENT_VIEWPORT: 'contentViewport',
   /** The sort dropdown in the control bar. */

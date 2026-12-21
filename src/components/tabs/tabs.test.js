@@ -9,9 +9,9 @@ import { activateTab } from './tabs.js';
 import { activeTab } from '@/core/state';
 
 const ACTIVE_CLASS =
-  'main-tab active px-3 py-1 rounded-md text-xs font-semibold text-white bg-indigo-600 shadow-sm flex items-center gap-1';
+  'main-tab active shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-semibold text-white bg-indigo-600 shadow-sm flex items-center gap-1';
 const INACTIVE_CLASS =
-  'main-tab px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1';
+  'main-tab shrink-0 whitespace-nowrap px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1';
 
 function makeTabBtn(datasetTab) {
   return { dataset: { tab: datasetTab }, className: '', classList: { _s: new Set() } };
@@ -96,5 +96,13 @@ describe('activateTab', () => {
     expect(() => activateTab('nope')).not.toThrow();
     expect(panels.every((p) => p.classList.contains('hidden'))).toBe(true);
     expect(tabs.every((t) => t.className === INACTIVE_CLASS)).toBe(true);
+  });
+
+  it('keeps tabs non-wrapping after activation', () => {
+    activateTab('wordcloud');
+    tabs.forEach((t) => {
+      expect(t.className).toMatch(/shrink-0/);
+      expect(t.className).toMatch(/whitespace-nowrap/);
+    });
   });
 });

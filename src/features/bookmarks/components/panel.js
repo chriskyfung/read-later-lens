@@ -12,7 +12,7 @@ export function panelBookmarksHtml() {
         <div id="panelBookmarks" class="tab-panel">
 
           <!-- Select All Header Row -->
-          <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-4 pb-2 border-b border-slate-800 text-xs text-slate-400">
             <label class="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" id="selectAllCheckbox"
                 class="rounded-sm border-slate-700 text-indigo-600 focus:ring-0 bg-slate-800">

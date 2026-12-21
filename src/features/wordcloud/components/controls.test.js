@@ -33,4 +33,28 @@ describe('wordCloudControlsHtml', () => {
     expect(html).toContain('for="wordCloudWeighting"');
     expect(html).toContain('排序依據');
   });
+
+  it('stacks the controls row below md and centers the stack at md and up', () => {
+    const html = wordCloudControlsHtml({ weighting: 'auto' });
+    expect(html).toContain(
+      'class="word-cloud-controls flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 md:flex-col md:items-center md:justify-center"',
+    );
+  });
+
+  it('keeps label and mode label on one line and collapses an empty mode label', () => {
+    const html = wordCloudControlsHtml({ weighting: 'auto' });
+    expect(html).toContain(
+      '<label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>',
+    );
+    expect(html).toContain(
+      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>',
+    );
+  });
+
+  it('gives the weighting select a coarse-pointer touch target and focus-visible ring', () => {
+    const html = wordCloudControlsHtml({ weighting: 'auto' });
+    expect(html).toContain(
+      'class="text-xs bg-slate-700 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11"',
+    );
+  });
 });
