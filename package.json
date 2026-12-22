@@ -60,8 +60,8 @@
     "compromise": "^14.21.0",
     "d3": "^7.9.2",
     "idb": "^8.0.4",
-    "lucide": "^1.88.0",
-    "papaparse": "^5.7.1",
+    "lucide": "^1.92.0",
+    "papaparse": "^5.7.2",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
