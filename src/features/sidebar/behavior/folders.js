@@ -104,7 +104,7 @@ export function renderSidebarFolders() {
       btn.className = sidebarFolderItemClass(isActive);
 
       btn.dataset.selectFolder = file.id;
-      btn.innerHTML = sidebarFolderItemHtml({ file, count });
+      btn.innerHTML = sidebarFolderItemHtml({ file, count, isActive });
       // Both the fine-pointer hover trash and the coarse-pointer menu item
       // carry the file id. Some test-stub DOMs implement querySelector but a
       // crude querySelectorAll, so cover the first match as a fallback.
