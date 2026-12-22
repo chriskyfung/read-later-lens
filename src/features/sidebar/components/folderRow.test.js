@@ -82,7 +82,7 @@ describe('sidebar folder helpers', () => {
     expect(html).toContain('text-left');
     expect(html).toContain('min-w-0');
     expect(html).toContain('focus-visible:ring-2 focus-visible:ring-indigo-500');
-    expect(html).toContain('aria-current="false"');
+    expect(html).not.toContain('aria-current');
     // Keyboard users on fine pointers can reach the delete control once the row
     // has focus; the count hides for visual parity on focus-within.
     expect(html).toContain('pointer-fine:group-focus-within:block');
@@ -97,7 +97,7 @@ describe('sidebar folder helpers', () => {
     const active = sidebarFolderItemHtml({ file, count: 2, isActive: true });
     const inactive = sidebarFolderItemHtml({ file, count: 2, isActive: false });
     expect(active).toContain('aria-current="true"');
-    expect(inactive).toContain('aria-current="false"');
+    expect(inactive).not.toContain('aria-current');
   });
 
   it('keeps action controls as siblings of the primary button (no nested buttons)', () => {

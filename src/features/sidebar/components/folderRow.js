@@ -88,7 +88,7 @@ export function sidebarFolderItemHtml({ file, count, isActive = false }) {
   return `
         <button type="button"
           class="folder-row-primary flex min-w-0 flex-1 items-center gap-2 text-left rounded-md ${focusRing}"
-          aria-current="${isActive ? 'true' : 'false'}">
+          ${isActive ? 'aria-current="true"' : ''}'>
           <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-sm ${typeBadgeColor} shrink-0">${escapeHtml(file.type)}</span>
           <span class="truncate">${escapeHtml(file.name)}</span>
         </button>
