@@ -6,6 +6,7 @@ vi.mock('lucide', () => ({
   GalleryVerticalEnd: 'GalleryVerticalEnd',
   ListClock: 'ListClock',
   Trash: 'Trash',
+  Ellipsis: 'Ellipsis',
   createIcons: vi.fn(),
 }));
 
@@ -159,7 +160,12 @@ describe('renderSidebarFolders trash icon', () => {
     renderSidebarFolders();
     expect(createIcons).toHaveBeenCalledTimes(1);
     expect(createIcons).toHaveBeenCalledWith({
-      icons: { Trash: 'Trash', GalleryVerticalEnd: 'GalleryVerticalEnd', ListClock: 'ListClock' },
+      icons: {
+        Trash: 'Trash',
+        GalleryVerticalEnd: 'GalleryVerticalEnd',
+        ListClock: 'ListClock',
+        Ellipsis: 'Ellipsis',
+      },
       root: els.folderList,
     });
   });

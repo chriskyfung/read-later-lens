@@ -66,18 +66,22 @@ afterEach(() => {
 });
 
 describe('actionMenu markup helpers', () => {
-  it('emits touch-first trigger class with coarse min-size and fine-pointer hide', () => {
+  it('emits touch-first trigger class with coarse min-height and fine-pointer hide', () => {
     const cls = actionMenuTriggerClass();
     expect(cls).toContain('pointer-coarse:min-h-11');
-    expect(cls).toContain('pointer-coarse:min-w-11');
+    expect(cls).not.toContain('pointer-coarse:min-w-11');
     expect(cls).toContain('pointer-fine:hidden');
     expect(cls).toContain('rounded-lg');
   });
 
   it('emits hidden panel class and destructive item variant', () => {
     expect(actionMenuPanelClass()).toContain('hidden');
-    expect(actionMenuItemClass(true)).toContain('hover:bg-rose-900/30 text-rose-300');
-    expect(actionMenuItemClass(false)).toContain('hover:bg-slate-700 text-slate-200');
+    expect(actionMenuItemClass(true)).toContain(
+      'flex w-full items-center gap-2 text-left px-3 py-2 text-xs rounded-md hover:bg-rose-900/30 text-rose-300',
+    );
+    expect(actionMenuItemClass(false)).toContain(
+      'flex w-full items-center gap-2 text-left px-3 py-2 text-xs rounded-md hover:bg-slate-700 text-slate-200',
+    );
   });
 });
 

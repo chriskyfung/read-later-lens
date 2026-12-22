@@ -17,28 +17,28 @@ import {
 describe('sidebar folder helpers', () => {
   it('exports the active/inactive all-files button classes', () => {
     expect(sidebarAllFolderBtnClass(true)).toBe(
-      'folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30',
+      'folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 pointer-coarse:min-h-11',
     );
     expect(sidebarAllFolderBtnClass(false)).toBe(
-      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50',
+      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50 pointer-coarse:min-h-11',
     );
   });
 
   it('exports the dynamic file-button classes', () => {
     expect(sidebarFolderItemClass(true)).toBe(
-      'dynamic-file-btn folder-btn w-full group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition cursor-pointer bg-indigo-600/20 text-indigo-300 border-indigo-500/30',
+      'dynamic-file-btn folder-btn w-full group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition cursor-pointer pointer-coarse:min-h-11 bg-indigo-600/20 text-indigo-300 border-indigo-500/30',
     );
     expect(sidebarFolderItemClass(false)).toBe(
-      'dynamic-file-btn folder-btn w-full group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition cursor-pointer text-slate-300 border-transparent hover:bg-slate-700/50',
+      'dynamic-file-btn folder-btn w-full group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border transition cursor-pointer pointer-coarse:min-h-11 text-slate-300 border-transparent hover:bg-slate-700/50',
     );
   });
 
   it('exports the trash-row classes without the dynamic-file-btn marker', () => {
     expect(sidebarTrashBtnClass(true)).toBe(
-      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between border transition bg-indigo-600/20 text-indigo-300 border-indigo-500/30',
+      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between border transition pointer-coarse:min-h-11 bg-indigo-600/20 text-indigo-300 border-indigo-500/30',
     );
     expect(sidebarTrashBtnClass(false)).toBe(
-      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between border transition text-slate-300 border-transparent hover:bg-slate-700/50',
+      'folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between border transition pointer-coarse:min-h-11 text-slate-300 border-transparent hover:bg-slate-700/50',
     );
     // The static row must survive renderSidebarFolders()'s dynamic-row cleanup.
     expect(sidebarTrashBtnClass(true)).not.toContain('dynamic-file-btn');
@@ -57,8 +57,23 @@ describe('sidebar folder helpers', () => {
     expect(html).toContain('bg-amber-900/60 text-amber-200');
     expect(html).toContain('shrink-0">csv</span>');
     expect(html).toContain('rounded-sm">2</span>');
-    expect(html).toContain('data-delete-folder');
+    // Both the fine-pointer hover trash and the coarse-pointer menu item carry
+    // the delete attribute.
+    expect(html.match(/data-delete-folder/g)).toHaveLength(2);
     expect(html).toContain('title="刪除檔案與其書籤"');
+    // Desktop trash stays hover-only on fine pointers.
+    expect(html).toContain('hidden pointer-fine:group-hover:block');
+    // Touch trigger: ellipsis menu, always visible on coarse pointers.
+    expect(html).toContain('data-action-menu-trigger');
+    expect(html).toContain('aria-label="檔案操作"');
+    expect(html).toContain('aria-haspopup="menu"');
+    expect(html).toContain('data-action-menu-panel');
+    expect(html).toContain('role="menu"');
+    expect(html).toContain('data-action-menu-item');
+    expect(html).toContain('刪除檔案');
+    expect(html).toContain('flex w-full items-center gap-2'); // icon + text on one row
+    expect(html).toContain('pointer-coarse:min-h-11');
+    expect(html).toContain('data-lucide="ellipsis"');
   });
 
   it('escapes a hostile file name and type instead of emitting markup', () => {

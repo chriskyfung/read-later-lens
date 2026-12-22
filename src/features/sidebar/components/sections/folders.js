@@ -16,7 +16,7 @@ export function sidebarFoldersSectionHtml() {
         </div>
         <div id="folderList" class="space-y-1">
           <button data-folder="ALL" id="allFolderBtn"
-            class="folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30">
+            class="folder-btn active w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 pointer-coarse:min-h-11">
             <span class="flex items-center gap-2 truncate">
               <i class="size-4" data-lucide="gallery-vertical-end"></i>
               <span class="truncate">全部書籤 (All Items)</span>
@@ -24,7 +24,7 @@ export function sidebarFoldersSectionHtml() {
             <span id="allCountBadge" class="bg-indigo-900/50 text-indigo-200 text-xs px-1.5 py-0.5 rounded-sm">0</span>
           </button>
           <button data-folder="QUEUE" id="queueFolderBtn"
-            class="folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50">
+            class="folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50 pointer-coarse:min-h-11">
             <span class="flex items-center gap-2 truncate">
               <i class="size-4" data-lucide="list-clock"></i>
               <span class="truncate">閱讀佇列 (Reading Queue)</span>
@@ -32,7 +32,7 @@ export function sidebarFoldersSectionHtml() {
             <span id="queueCountBadge" class="bg-amber-900/50 text-amber-200 text-xs px-1.5 py-0.5 rounded-sm">0</span>
           </button>
           <button data-folder="TRASH" id="trashFolderBtn"
-            class="folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50">
+            class="folder-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between text-slate-300 border border-transparent hover:bg-slate-700/50 pointer-coarse:min-h-11">
             <span class="flex items-center gap-2 truncate">
               <i class="size-4" data-lucide="trash"></i>
               <span class="truncate">回收桶 (Trash)</span>
