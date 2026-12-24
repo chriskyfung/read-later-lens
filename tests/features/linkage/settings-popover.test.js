@@ -125,4 +125,46 @@ describe('settings popover', () => {
       }),
     ).not.toThrow();
   });
+
+  it("anchors the settings popover to the trigger's right edge on a narrow viewport", () => {
+    const origWidth = window.innerWidth;
+    window.innerWidth = 400;
+    try {
+      const anchor = document.getElementById('linkageSettingsBtn');
+      const box = document.getElementById('rllPopoverBox');
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue({
+        left: 320,
+        top: 100,
+        width: 40,
+        height: 24,
+        right: 360,
+        bottom: 124,
+        x: 320,
+        y: 100,
+      });
+      vi.spyOn(box, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        width: 320,
+        height: 200,
+        right: 320,
+        bottom: 200,
+        x: 0,
+        y: 0,
+      });
+
+      initLinkageSettingsController({
+        getSettings: () => defaults,
+        onApply: vi.fn(),
+      });
+      click('linkageSettingsBtn');
+
+      const popover = document.getElementById('rllPopover');
+      // align end: left = anchor.right - box.width = 360 - 320 = 40; no clamp needed.
+      expect(popover.style.left).toBe('40px');
+      expect(parseFloat(popover.style.left) + 320).toBe(360);
+    } finally {
+      window.innerWidth = origWidth;
+    }
+  });
 });
