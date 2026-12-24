@@ -66,9 +66,12 @@ function openSettingsPopover({ getSettings, onApply, anchor }) {
     closePopover();
     return;
   }
+  // The settings button sits at the trailing end of the linkage toolbar.
+  // Anchor the popover's right edge to it so it does not drift past the
+  // right viewport edge on narrow screens.
   const settings = getSettings();
   const content = linkageSettingsFormHtml(settings);
-  openPopover({ anchor, content, title: '關聯圖設定' });
+  openPopover({ anchor, content, title: '關聯圖設定', align: 'end' });
 
   const form = document.getElementById('linkageSettingsForm');
   const apply = document.getElementById('applyLinkageSettingsBtn');
