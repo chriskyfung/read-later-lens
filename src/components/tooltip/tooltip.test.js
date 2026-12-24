@@ -186,3 +186,93 @@ describe('tooltip parameterized id', () => {
     }
   });
 });
+
+describe('tooltip positioning', () => {
+  function rect({ left = 0, top = 0, width = 0, height = 0 } = {}) {
+    return {
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+    };
+  }
+
+  it('measures the tooltip after revealing it and right-aligns it to the trigger', () => {
+    const origWidth = window.innerWidth;
+    const origHeight = window.innerHeight;
+    window.innerWidth = 375;
+    window.innerHeight = 667;
+    let anchor;
+    try {
+      const tooltip = document.getElementById('rllTooltip');
+      anchor = document.createElement('button');
+      anchor.id = 'helpBtn';
+      anchor.style.position = 'absolute';
+      anchor.style.left = '300px';
+      anchor.style.top = '100px';
+      document.body.appendChild(anchor);
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(
+        rect({ left: 300, top: 100, width: 40, height: 24 }),
+      );
+
+      const zeroRect = rect({ width: 0, height: 0 });
+      const realRect = rect({ width: 180, height: 200 });
+      vi.spyOn(tooltip, 'getBoundingClientRect').mockImplementation(() =>
+        tooltip.classList.contains('hidden') ? zeroRect : realRect,
+      );
+
+      showTooltip({ anchor, placement: 'below', align: 'end', tooltipId: 'rllTooltip' });
+
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+      // align end + below, measured after reveal (180x200), gap 8:
+      // left = anchor.right(340) - 180 = 160 (inside maxLeft 187; start/center clamp to 187);
+      // top = anchor.bottom(124) + gap(8) = 132; right edge 160 + 180 = 340 = anchor.right.
+      expect(tooltip.style.left).toBe('160px');
+      expect(tooltip.style.top).toBe('132px');
+      expect(parseFloat(tooltip.style.left) + 180).toBe(340);
+      expect(parseFloat(tooltip.style.left) + 180).toBeLessThanOrEqual(375 - 8);
+    } finally {
+      window.innerWidth = origWidth;
+      window.innerHeight = origHeight;
+      anchor?.remove();
+    }
+  });
+
+  it('bindSearchHelpTooltip positions the help tooltip below and end-aligned', () => {
+    const origWidth = window.innerWidth;
+    const origHeight = window.innerHeight;
+    window.innerWidth = 375;
+    window.innerHeight = 667;
+    let anchor;
+    try {
+      const tooltip = document.getElementById('rllTooltip');
+      anchor = document.createElement('button');
+      anchor.id = 'helpBtn';
+      anchor.style.position = 'absolute';
+      anchor.style.left = '300px';
+      anchor.style.top = '100px';
+      document.body.appendChild(anchor);
+      vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(
+        rect({ left: 300, top: 100, width: 40, height: 24 }),
+      );
+      vi.spyOn(tooltip, 'getBoundingClientRect').mockReturnValue(rect({ width: 180, height: 200 }));
+
+      const dispose = bindSearchHelpTooltip({ trigger: anchor, tooltipId: 'rllTooltip' });
+      anchor.dispatchEvent(new window.MouseEvent('mouseenter', { bubbles: true }));
+
+      expect(isTooltipOpen({ tooltipId: 'rllTooltip' })).toBe(true);
+      expect(tooltip.style.left).toBe('160px');
+      expect(tooltip.style.top).toBe('132px');
+      expect(parseFloat(tooltip.style.left) + 180).toBe(340);
+      dispose();
+    } finally {
+      window.innerWidth = origWidth;
+      window.innerHeight = origHeight;
+      anchor?.remove();
+    }
+  });
+});
