@@ -79,29 +79,32 @@ export function sidebarFolderBadgeColorClass(type) {
  * replays them on later visits), so both are escaped before the host view assigns
  * this markup to `innerHTML`.
  *
- * @param {{file: {id: string, name: string, type: string}, count: number}} opts
+ * @param {{file: {id: string, name: string, type: string}, count: number, isActive?: boolean}} opts
  * @returns {string}
  */
-export function sidebarFolderItemHtml({ file, count }) {
+export function sidebarFolderItemHtml({ file, count, isActive = false }) {
   const typeBadgeColor = sidebarFolderBadgeColorClass(file.type);
+  const focusRing = 'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500';
   return `
-        <div class="flex items-center gap-2 truncate flex-1">
+        <button type="button"
+          class="folder-row-primary flex min-w-0 flex-1 items-center gap-2 text-left rounded-md ${focusRing}"
+          ${isActive ? 'aria-current="true"' : ''}'>
           <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-sm ${typeBadgeColor} shrink-0">${escapeHtml(file.type)}</span>
           <span class="truncate">${escapeHtml(file.name)}</span>
-        </div>
+        </button>
         <div class="flex items-center gap-1 shrink-0">
-            <span class="block pointer-fine:group-hover:hidden bg-slate-800 text-slate-400 text-xs px-1.5 py-0.5 rounded-sm">${count}</span>
-            <button data-delete-folder class="hidden pointer-fine:group-hover:block text-slate-400 hover:text-rose-400 p-1" title="刪除檔案與其書籤">
+            <span class="block pointer-fine:group-hover:hidden pointer-fine:group-focus-within:hidden bg-slate-800 text-slate-400 text-xs px-1.5 py-0.5 rounded-sm">${count}</span>
+            <button type="button" data-delete-folder class="hidden pointer-fine:group-hover:block pointer-fine:group-focus-within:block text-slate-400 hover:text-rose-400 p-1 ${focusRing}" title="刪除檔案與其書籤" aria-label="刪除檔案與其書籤">
               <i class="size-3.5" data-lucide="trash"></i>
             </button>
             <div data-action-menu class="relative shrink-0">
               <button data-action-menu-trigger type="button" aria-label="檔案操作" aria-haspopup="menu" aria-expanded="false"
-                class="${actionMenuTriggerClass()}">
+                class="${actionMenuTriggerClass()} ${focusRing}">
                 <i class="size-4" data-lucide="ellipsis"></i>
               </button>
               <div data-action-menu-panel role="menu" class="${actionMenuPanelClass()}">
                 <button data-delete-folder data-action-menu-item role="menuitem" type="button"
-                  class="${actionMenuItemClass(true)}" title="刪除檔案與其書籤">
+                  class="${actionMenuItemClass(true)} ${focusRing}" title="刪除檔案與其書籤">
                   <i class="size-3.5" data-lucide="trash"></i> 刪除檔案
                 </button>
               </div>

@@ -93,6 +93,22 @@ export function renderSidebarFolders() {
   }
 
   if (folderList) {
+    // Remember which dynamic row had focus so a re-render (triggered by
+    // selecting or deleting a row from the keyboard) does not dump focus
+    // back to document.body. Only restore when focus was actually inside a
+    // dynamic row; background renders leave focus alone.
+    const activeEl = document.activeElement;
+    let focusedFileId = null;
+    let focusedIndex = -1;
+    if (activeEl && folderList.contains(activeEl)) {
+      const focusedRow = activeEl.closest(`.${DYNAMIC_FILE_BTN_CLASS}`);
+      if (focusedRow && focusedRow.dataset.selectFolder) {
+        const rowsBefore = Array.from(folderList.querySelectorAll(`.${DYNAMIC_FILE_BTN_CLASS}`));
+        focusedFileId = focusedRow.dataset.selectFolder;
+        focusedIndex = rowsBefore.indexOf(focusedRow);
+      }
+    }
+
     folderList.querySelectorAll(`.${DYNAMIC_FILE_BTN_CLASS}`).forEach((el) => el.remove());
 
     const counts = countActiveByFolder(activeList);
@@ -104,7 +120,7 @@ export function renderSidebarFolders() {
       btn.className = sidebarFolderItemClass(isActive);
 
       btn.dataset.selectFolder = file.id;
-      btn.innerHTML = sidebarFolderItemHtml({ file, count });
+      btn.innerHTML = sidebarFolderItemHtml({ file, count, isActive });
       // Both the fine-pointer hover trash and the coarse-pointer menu item
       // carry the file id. Some test-stub DOMs implement querySelector but a
       // crude querySelectorAll, so cover the first match as a fallback.
@@ -119,6 +135,17 @@ export function renderSidebarFolders() {
       }
       folderList.appendChild(btn);
     });
+
+    if (focusedFileId) {
+      const rows = Array.from(folderList.querySelectorAll(`.${DYNAMIC_FILE_BTN_CLASS}`));
+      let target = rows.find((row) => row.dataset.selectFolder === focusedFileId);
+      if (!target && rows.length) {
+        // The focused row was deleted: fall back to the nearest surviving row.
+        target = rows[Math.min(focusedIndex, rows.length - 1)] ?? rows[0];
+      }
+      const primary = target?.querySelector(':scope > button');
+      if (primary && typeof primary.focus === 'function') primary.focus();
+    }
 
     createIcons({ icons: { Trash, GalleryVerticalEnd, ListClock, Ellipsis }, root: folderList });
   }

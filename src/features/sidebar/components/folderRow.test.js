@@ -74,6 +74,46 @@ describe('sidebar folder helpers', () => {
     expect(html).toContain('flex w-full items-center gap-2'); // icon + text on one row
     expect(html).toContain('pointer-coarse:min-h-11');
     expect(html).toContain('data-lucide="ellipsis"');
+    // The primary button is a real, focusable selection control that owns the
+    // badge and name only; action controls are siblings, not descendants.
+    expect(html).toContain('<button type="button"');
+    expect(html).toContain('folder-row-primary');
+    expect(html).toContain('flex-1');
+    expect(html).toContain('text-left');
+    expect(html).toContain('min-w-0');
+    expect(html).toContain('focus-visible:ring-2 focus-visible:ring-indigo-500');
+    expect(html).not.toContain('aria-current');
+    // Keyboard users on fine pointers can reach the delete control once the row
+    // has focus; the count hides for visual parity on focus-within.
+    expect(html).toContain('pointer-fine:group-focus-within:block');
+    expect(html).toContain('pointer-fine:group-focus-within:hidden');
+    expect(html).toContain('aria-label="刪除檔案與其書籤"');
+    // No file id is interpolated into the markup; ids are assigned via dataset.
+    expect(html).not.toContain('f1');
+  });
+
+  it('marks the active row with aria-current on the primary button', () => {
+    const file = { id: 'f1', name: 'Export.csv', type: 'csv' };
+    const active = sidebarFolderItemHtml({ file, count: 2, isActive: true });
+    const inactive = sidebarFolderItemHtml({ file, count: 2, isActive: false });
+    expect(active).toContain('aria-current="true"');
+    expect(inactive).not.toContain('aria-current');
+  });
+
+  it('keeps action controls as siblings of the primary button (no nested buttons)', () => {
+    const file = { id: 'f1', name: 'Export.csv', type: 'csv' };
+    const html = sidebarFolderItemHtml({ file, count: 2 });
+    const buttonStart = html.indexOf('<button type="button"');
+    const buttonEnd = html.indexOf('</button>', buttonStart);
+    const primaryButton = html.slice(buttonStart, buttonEnd + '</button>'.length);
+    // The primary button wraps only the badge and name — never the delete or
+    // menu controls, so the row stays valid HTML.
+    expect(primaryButton).not.toContain('data-delete-folder');
+    expect(primaryButton).not.toContain('data-action-menu-trigger');
+    expect(primaryButton).not.toContain('data-action-menu-panel');
+    // The delete button and menu trigger appear after the primary button closes.
+    expect(html.indexOf('data-delete-folder')).toBeGreaterThan(buttonEnd);
+    expect(html.indexOf('data-action-menu-trigger')).toBeGreaterThan(buttonEnd);
   });
 
   it('escapes a hostile file name and type instead of emitting markup', () => {
