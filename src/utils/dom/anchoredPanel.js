@@ -32,8 +32,12 @@ export function positionAnchored({
 } = {}) {
   if (!element || !measureElement || !anchor) return { left: 0, top: 0 };
 
+  // Drop any inline width cap left over from a previous open so the natural
+  // width is measured before deciding whether the viewport needs a cap.
+  element.style.maxWidth = '';
+
   const anchorRect = anchor.getBoundingClientRect();
-  const boxRect = measureElement.getBoundingClientRect();
+  let boxRect = measureElement.getBoundingClientRect();
 
   let left;
   if (align === 'end') {
@@ -44,25 +48,55 @@ export function positionAnchored({
     left = anchorRect.left; // 'start'
   }
 
-  let top = placement === 'above' ? anchorRect.top - boxRect.height - gap : anchorRect.bottom + gap;
-
   const viewportWidth = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
   const viewportHeight = Math.max(
     document.documentElement.clientHeight || 0,
     window.innerHeight || 0,
   );
 
-  // Clamp horizontally.
-  if (left + boxRect.width > viewportWidth) {
-    left = viewportWidth - boxRect.width - padding;
+  // Cap the panel width so it never exceeds the padded viewport, then
+  // re-measure: a wrapped panel is taller, which the vertical math needs.
+  // Reassign the DOMRect (its properties are read-only in browsers).
+  const availableWidth = Math.max(viewportWidth - 2 * padding, 0);
+  if (boxRect.width > availableWidth) {
+    element.style.maxWidth = `${availableWidth}px`;
+    boxRect = measureElement.getBoundingClientRect();
+    // Re-derive left from the wrapped width.
+    if (align === 'end') {
+      left = anchorRect.right - boxRect.width;
+    } else if (align === 'center') {
+      left = anchorRect.left + anchorRect.width / 2 - boxRect.width / 2;
+    } else {
+      left = anchorRect.left; // 'start'
+    }
   }
-  if (left < padding) left = padding;
 
-  // Flip above when there is no room below.
-  if (placement === 'below' && top + boxRect.height > viewportHeight) {
-    top = anchorRect.top - boxRect.height - gap;
+  // Clamp horizontally into the padded viewport so neither edge overflows.
+  const maxLeft = viewportWidth - boxRect.width - padding;
+  left = Math.min(Math.max(left, padding), maxLeft);
+
+  // Pick the vertical side that actually fits; if neither does, fall back to
+  // the side with more room, then clamp into the padded vertical band.
+  const belowTop = anchorRect.bottom + gap;
+  const aboveTop = anchorRect.top - boxRect.height - gap;
+
+  const fitsBelow = belowTop + boxRect.height <= viewportHeight - padding;
+  const fitsAbove = aboveTop >= padding;
+
+  const roomBelow = viewportHeight - padding - belowTop;
+  const roomAbove = anchorRect.top - gap - padding;
+  const fallbackTop = roomBelow >= roomAbove ? belowTop : aboveTop;
+
+  let top;
+  if (placement === 'below') {
+    top = fitsBelow ? belowTop : fitsAbove ? aboveTop : fallbackTop;
+  } else {
+    top = fitsAbove ? aboveTop : fitsBelow ? belowTop : fallbackTop;
   }
+
+  const maxTop = Math.max(padding, viewportHeight - boxRect.height - padding);
   if (top < padding) top = padding;
+  if (top > maxTop) top = maxTop;
 
   element.style.left = `${Math.round(left)}px`;
   element.style.top = `${Math.round(top)}px`;
