@@ -27,14 +27,21 @@ function releaseDismissal() {
   }
 }
 
-/** Show the tooltip anchored to `trigger`, placed `placement` relative to it. */
-export function showTooltip({ anchor, placement = 'above', tooltipId = DEFAULT_TOOLTIP_ID } = {}) {
+/** Show the tooltip anchored to `anchor`, placed `placement` relative to it and aligned per `align`. */
+export function showTooltip({
+  anchor,
+  placement = 'above',
+  align = 'center',
+  tooltipId = DEFAULT_TOOLTIP_ID,
+} = {}) {
   const el = tooltipEl(tooltipId);
   if (!anchor || !el) return;
 
   releaseDismissal();
-  positionAnchored({ element: el, anchor, placement, align: 'center', gap: 8 });
+  // Reveal before measuring: a hidden panel reports a 0x0 box, which would
+  // position it off-screen. Measuring after reveal keeps it clamped in-view.
   el.classList.remove('hidden');
+  positionAnchored({ element: el, anchor, placement, align, gap: 8 });
 
   // Arm Escape + outside-click dismissal while open.
   dismissDisposer = dismissOnOutsideAndEscape({
@@ -73,7 +80,9 @@ export function bindSearchHelpTooltip({ trigger, tooltipId = DEFAULT_TOOLTIP_ID 
 
   const show = () => {
     clearTimeout(hideTimeout);
-    showTooltip({ anchor: trigger, placement: 'above', tooltipId });
+    // The help button sits at the top-right of the search row: show below it
+    // and anchor the tooltip's right edge to the button's right edge.
+    showTooltip({ anchor: trigger, placement: 'below', align: 'end', tooltipId });
   };
 
   const hide = () => {
