@@ -73,6 +73,10 @@ describe('mountSidebar — markup parity', () => {
     // Square base (32px), coarse square (44px), icon centered.
     expect(html()).toContain('inline-flex items-center justify-center size-8 -mr-1 rounded-lg');
     expect(html()).toContain('pointer-coarse:min-h-11 pointer-coarse:min-w-11');
+    // Close button links to the drawer shell for explicit dismissal wiring.
+    const closeBtnMarkup = html().match(/<button id="sidebarCloseBtn"[^>]*>/)?.[0] ?? '';
+    expect(closeBtnMarkup).toContain('aria-controls="appSidebar"');
+    expect(closeBtnMarkup).not.toContain('aria-expanded=');
     // The drawer header sits before the folders marker inside the single scroll.
     expect(html().indexOf('id="sidebarDrawerHeader"')).toBeLessThan(
       html().indexOf('資料夾 / 來源檔案'),
