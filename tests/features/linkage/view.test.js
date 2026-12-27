@@ -51,12 +51,19 @@ describe('zoom helpers', () => {
 });
 
 describe('tooltip guard', () => {
-  it('hovering a node does not throw when tooltip markup is absent', () => {
-    // createCanvas() mounts #d3GraphCanvas but no #graphTooltip, so
-    // gatherTooltipRefs() returns all-null refs. Hovering must bail early
-    // instead of throwing on a null element.
+  it('auto-mounts the portal tooltip into document.body on render', () => {
+    createCanvas();
+    setBookmarks([BM(1, 'alpha beta gamma')]);
+    renderConceptLinkageGraph();
+
+    const tooltip = document.getElementById('graphTooltip');
+    expect(tooltip).not.toBeNull();
+    expect(tooltip.parentElement).toBe(document.body);
+  });
+
+  it('hovering a node populates the tooltip without throwing', () => {
     const canvas = createCanvas();
-    setBookmarks([BM(1, 'alpha beta gamma'), BM(2, 'alpha beta gamma')]);
+    setBookmarks([BM(1, 'alpha beta gamma')]);
     renderConceptLinkageGraph();
 
     const circle = canvas.querySelector('circle');
@@ -68,9 +75,15 @@ describe('tooltip guard', () => {
     expect(() =>
       group.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })),
     ).not.toThrow();
+    const tooltip = document.getElementById('graphTooltip');
+    expect(tooltip).not.toBeNull();
+    expect(tooltip.style.opacity).toBe('1');
+    expect(document.getElementById('ttTitle')).not.toBeNull();
+
     expect(() =>
       group.dispatchEvent(new window.MouseEvent('mouseout', { bubbles: true })),
     ).not.toThrow();
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('0');
   });
 });
 
