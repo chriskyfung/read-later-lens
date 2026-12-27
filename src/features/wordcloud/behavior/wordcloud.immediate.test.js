@@ -181,3 +181,111 @@ describe('renderWordCloud error path', () => {
     }
   });
 });
+
+describe('renderWordCloud generation supersede', () => {
+  // `corpusKey` is identity-serial based, so the same bookmark object
+  // references reuse the cached view; factories here would silently break
+  // the cache-hit setup.
+  const apple = {
+    id: 'gen-apple',
+    title: 'apple pie',
+    url: 'https://a.com/x',
+    article_preview: 'pie text',
+    content: '',
+    instapaper_url: 'https://www.instapaper.com/read/1',
+    detected_language: 'en',
+    tags: [],
+    source_file_id: 'f1',
+    source_file_name: 'a.csv',
+  };
+  const orange = {
+    id: 'gen-orange',
+    title: 'orange tart',
+    url: 'https://b.com/x',
+    article_preview: 'tart',
+    content: '',
+    instapaper_url: '',
+    detected_language: 'en',
+    tags: [],
+    source_file_id: 'f2',
+    source_file_name: 'b.csv',
+  };
+
+  it('discards a stale worker success after a synchronous cache-hit render', async () => {
+    // Render A first, resolving normally so it populates the view cache.
+    setBookmarks([apple]);
+    mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() =>
+      Promise.resolve({ items: [{ word: 'apple', count: 3, sizeRatio: 1 }], mode: 'tf' }),
+    );
+    await renderWordCloud();
+    expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+
+    // Render B with a deferred promise, left pending (spinner showing).
+    setBookmarks([orange]);
+    let resolveB;
+    const deferredB = new Promise((resolve) => {
+      resolveB = resolve;
+    });
+    mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() => deferredB);
+    const staleRenderB = renderWordCloud();
+    expect(els.wordCloudModeLabel.textContent).toBe('自動判斷中…');
+    expect(els.wordCloudContainer.innerHTML).toContain('animate-spin');
+    // Simulate real DOM: assigning innerHTML replaces the container's children.
+    els.wordCloudContainer.children.length = 0;
+
+    // Render A again: view-cache hit renders synchronously and supersedes B.
+    created.length = 0;
+    setBookmarks([apple]);
+    await renderWordCloud();
+    expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+    expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+
+    // Resolve the stale B render — must be discarded.
+    resolveB({ items: [{ word: 'orange', count: 5, sizeRatio: 1 }], mode: 'tfidf' });
+    await staleRenderB;
+
+    expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+    expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+    // A's item is intact; the stale render appended nothing.
+    expect(created.map((s) => s.innerText)).toEqual(['apple (3)']);
+  });
+
+  it('logs but does not clobber a newer cache-hit render when a stale render rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      setBookmarks([apple]);
+      mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() =>
+        Promise.resolve({ items: [{ word: 'apple', count: 3, sizeRatio: 1 }], mode: 'tf' }),
+      );
+      await renderWordCloud();
+      expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+
+      setBookmarks([orange]);
+      let rejectB;
+      const deferredB = new Promise((_, reject) => {
+        rejectB = reject;
+      });
+      mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() => deferredB);
+      const staleRenderB = renderWordCloud();
+      expect(els.wordCloudContainer.innerHTML).toContain('animate-spin');
+      // Simulate real DOM: assigning innerHTML replaces the container's children.
+      els.wordCloudContainer.children.length = 0;
+
+      created.length = 0;
+      setBookmarks([apple]);
+      await renderWordCloud();
+      expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+
+      rejectB(new Error('stale boom'));
+      await staleRenderB;
+
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      // Newer cache-hit state intact.
+      expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
+      expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+      expect(created.map((s) => s.innerText)).toEqual(['apple (3)']);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+});
