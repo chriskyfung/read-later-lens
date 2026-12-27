@@ -33,3 +33,24 @@ export function linkageTooltipTagsHtml(tags) {
     )
     .join('');
 }
+
+/**
+ * Builds the D3 tooltip markup portaled to `document.body`.
+ *
+ * The tooltip uses `fixed` positioning with viewport coordinates from D3
+ * events. It must not live inside #panelLinkage: `relative` on that panel,
+ * or any future `transform`/`filter`/`perspective` on an ancestor, creates
+ * a containing block that silently offsets `fixed` descendants.
+ *
+ * @returns {string}
+ */
+export function graphTooltipHtml() {
+  return `
+    <div id="graphTooltip"
+      class="fixed opacity-0 pointer-events-none z-50 bg-slate-800 border border-indigo-500/50 p-3 rounded-lg shadow-2xl transition-opacity duration-200 max-w-xs -translate-x-1/2 -translate-y-full -mt-2.5">
+      <div id="ttTitle" class="text-sm font-bold text-white mb-1 leading-snug line-clamp-2"></div>
+      <div class="text-[10px] text-indigo-300 font-mono mb-1 truncate" id="ttDomain"></div>
+      <div class="flex flex-wrap gap-1" id="ttTags"></div>
+    </div>
+  `;
+}

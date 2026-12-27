@@ -1,10 +1,12 @@
 /**
  * @fileoverview Concept-linkage graph panel — presentational markup only.
  *
- * The core markup structure (zoom controls, D3 tooltip, tab-panel wrapper)
- * is preserved from the monolith; Tailwind classes and DOM hooks match the
- * original byte-for-byte. Graph rendering + zoom state live in ../behavior/;
- * the zoom buttons are wired by src/features/workspace/.
+ * The core markup structure (zoom controls, tab-panel wrapper) is preserved
+ * from the monolith; Tailwind classes and DOM hooks match the original
+ * byte-for-byte. The D3 tooltip is no longer rendered here — it is portaled
+ * to document.body by ensureGraphTooltipMounted() so its fixed positioning
+ * always resolves against the viewport. Graph rendering + zoom state live in
+ * ../behavior/; the zoom buttons are wired by src/features/workspace/.
  */
 
 /** @returns {string} The linkage panel markup. */
@@ -42,14 +44,6 @@ export function panelLinkageHtml() {
           <div id="d3GraphCanvas"
             class="flex-1 bg-slate-950 border border-slate-800 rounded-xl relative overflow-hidden min-h-112.5">
             <!-- D3 SVG injected here -->
-          </div>
-
-          <!-- D3 Tooltip -->
-          <div id="graphTooltip"
-            class="fixed opacity-0 pointer-events-none z-50 bg-slate-800 border border-indigo-500/50 p-3 rounded-lg shadow-2xl transition-opacity duration-200 max-w-xs -translate-x-1/2 -translate-y-full -mt-2.5">
-            <div id="ttTitle" class="text-sm font-bold text-white mb-1 leading-snug line-clamp-2"></div>
-            <div class="text-[10px] text-indigo-300 font-mono mb-1 truncate" id="ttDomain"></div>
-            <div class="flex flex-wrap gap-1" id="ttTags"></div>
           </div>
         </div>
 `;

@@ -248,14 +248,7 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('id="linkageSettingsBtn"');
     expect(html()).toContain('title="關聯圖設定"');
     expect(html()).toContain('data-lucide="sliders-horizontal"');
-  });
-
-  it('keeps the fixed D3 tooltip with its field ids', () => {
-    expect(html()).toContain('id="graphTooltip"');
-    expect(html()).toContain('-translate-x-1/2 -translate-y-full');
-    expect(html()).toContain('id="ttTitle"');
-    expect(html()).toContain('id="ttDomain"');
-    expect(html()).toContain('id="ttTags"');
-    expect(html()).toContain('line-clamp-2');
+    // The D3 tooltip is portaled to document.body, not rendered inside the panel.
+    expect(html()).not.toContain('id="graphTooltip"');
   });
 });
