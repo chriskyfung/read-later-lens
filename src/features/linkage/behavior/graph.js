@@ -47,7 +47,13 @@ import {
   resetFocus,
   setFocusCamera,
 } from './focus.js';
-import { afterPaint, createNodeLayer, createScene, gatherTooltipRefs } from './scene.js';
+import {
+  afterPaint,
+  createNodeLayer,
+  createScene,
+  gatherTooltipRefs,
+  ensureGraphTooltipMounted,
+} from './scene.js';
 
 /**
  * The concept-linkage graph view. Owns its mutable state; all helpers receive
@@ -168,6 +174,8 @@ export class LinkageGraph {
     const container = document.getElementById('d3GraphCanvas');
     if (!container) return false;
     container.innerHTML = '';
+
+    ensureGraphTooltipMounted();
 
     const tooltipRefs = gatherTooltipRefs();
 

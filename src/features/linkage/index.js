@@ -5,7 +5,12 @@
  */
 
 // --- Presentation (markup only) ---
-export { linkageEmptyStateHtml, linkageTooltipTagsHtml, panelLinkageHtml } from './components';
+export {
+  linkageEmptyStateHtml,
+  linkageTooltipTagsHtml,
+  graphTooltipHtml,
+  panelLinkageHtml,
+} from './components';
 
 // --- Behavior (state / events / side-effects) ---
 export {

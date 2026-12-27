@@ -15,7 +15,7 @@
 import * as d3 from 'd3';
 import { openReaderModal } from '@/features/reader';
 
-import { linkageTooltipTagsHtml } from '../components/graph.js';
+import { linkageTooltipTagsHtml, graphTooltipHtml } from '../components/graph.js';
 import { nodeLabelOffsetX, nodeRadius, truncateNodeLabel } from './nodes.js';
 import { linkStrokeWidth } from './simulation.js';
 
@@ -84,6 +84,30 @@ export function gatherTooltipRefs() {
     ttDomain: document.getElementById('ttDomain'),
     ttTags: document.getElementById('ttTags'),
   };
+}
+
+/**
+ * Ensure the D3 tooltip is portaled to `document.body`.
+ *
+ * The tooltip uses `fixed` positioning with viewport coordinates from D3
+ * events. It must not live inside #panelLinkage because `relative` on that
+ * panel (or any future `transform`/`filter`/`perspective` on an ancestor)
+ * creates a containing block that silently offsets `fixed` descendants.
+ * Portal it to `body` so it always positions against the viewport.
+ *
+ * Idempotent: returns the existing tooltip if already mounted in body.
+ *
+ * @returns {HTMLElement} The tooltip element (a direct child of document.body).
+ */
+export function ensureGraphTooltipMounted() {
+  const tooltip = document.getElementById('graphTooltip');
+  if (tooltip && tooltip.parentElement === document.body) return tooltip;
+
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = graphTooltipHtml();
+  const el = wrapper.firstElementChild;
+  document.body.appendChild(el);
+  return el;
 }
 
 /**
