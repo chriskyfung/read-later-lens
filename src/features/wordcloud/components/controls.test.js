@@ -41,13 +41,23 @@ describe('wordCloudControlsHtml', () => {
     );
   });
 
-  it('keeps label and mode label on one line and collapses an empty mode label', () => {
-    const html = wordCloudControlsHtml({ weighting: 'auto' });
-    expect(html).toContain(
+  it('keeps label and mode label on one line and prefills the pending mode label', () => {
+    const autoHtml = wordCloudControlsHtml({ weighting: 'auto' });
+    expect(autoHtml).toContain(
       '<label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>',
     );
-    expect(html).toContain(
-      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>',
+    expect(autoHtml).toContain(
+      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden">自動判斷中…</span>',
+    );
+
+    const tfHtml = wordCloudControlsHtml({ weighting: 'tf' });
+    expect(tfHtml).toContain(
+      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden">依出現次數排序</span>',
+    );
+
+    const tfidfHtml = wordCloudControlsHtml({ weighting: 'tfidf' });
+    expect(tfidfHtml).toContain(
+      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden">已降低常見詞權重</span>',
     );
   });
 
