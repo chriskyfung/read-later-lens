@@ -79,6 +79,36 @@ describe('ensureGraphTooltipMounted', () => {
     expect(panel.querySelector('#graphTooltip')).toBeNull();
   });
 
+  it('keeps the complete tooltip and drops duplicates by identity, never the kept node', () => {
+    const panel = document.createElement('div');
+    panel.id = 'panelLinkage';
+    panel.className = 'relative';
+    document.body.appendChild(panel);
+    panel.insertAdjacentHTML('beforeend', graphTooltipHtml());
+    document.body.insertAdjacentHTML('beforeend', '<div id="graphTooltip"></div>');
+
+    const tooltip = ensureGraphTooltipMounted();
+
+    expect(tooltip.parentElement).toBe(document.body);
+    expect(tooltip.querySelector('#ttTitle')).not.toBeNull();
+    expect(document.querySelectorAll('#graphTooltip')).toHaveLength(1);
+    expect(tooltip.isConnected).toBe(true);
+  });
+
+  it('replaces an incomplete tooltip lookalike with a complete one', () => {
+    const panel = document.createElement('div');
+    panel.id = 'panelLinkage';
+    document.body.appendChild(panel);
+    panel.insertAdjacentHTML('beforeend', '<div id="graphTooltip"></div>');
+
+    const tooltip = ensureGraphTooltipMounted();
+
+    expect(tooltip.parentElement).toBe(document.body);
+    expect(document.querySelectorAll('#graphTooltip')).toHaveLength(1);
+    expect(tooltip.querySelector('#ttTitle')).not.toBeNull();
+    expect(panel.querySelector('#graphTooltip')).toBeNull();
+  });
+
   it('hideGraphTooltip fades the tooltip opacity to zero', () => {
     const tooltip = ensureGraphTooltipMounted();
     tooltip.style.opacity = '1';

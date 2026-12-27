@@ -85,6 +85,53 @@ describe('tooltip guard', () => {
     ).not.toThrow();
     expect(document.getElementById('graphTooltip')?.style.opacity).toBe('0');
   });
+
+  it('disposing the graph hides the portal tooltip', () => {
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'alpha beta gamma')]);
+    renderConceptLinkageGraph();
+
+    const circle = canvas.querySelector('circle');
+    expect(circle).not.toBeNull();
+    const group = circle.parentElement;
+    expect(group).not.toBeNull();
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })),
+    ).not.toThrow();
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('1');
+
+    linkageGraph.dispose();
+
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('0');
+  });
+
+  it('clicking dismisses the tooltip and mousemove restores it', () => {
+    const canvas = createCanvas();
+    setBookmarks([BM(1, 'alpha beta gamma')]);
+    renderConceptLinkageGraph();
+
+    const circle = canvas.querySelector('circle');
+    expect(circle).not.toBeNull();
+    const group = circle.parentElement;
+    expect(group).not.toBeNull();
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true })),
+    ).not.toThrow();
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('1');
+
+    // Clicking opens a reader modal — no #readerModal exists in jsdom, so
+    // openReaderModal() safely returns early; the hide runs before it.
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('click', { bubbles: true })),
+    ).not.toThrow();
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('0');
+
+    // Moving the mouse again reopens the tooltip with the hovered content.
+    expect(() =>
+      group.dispatchEvent(new window.MouseEvent('mousemove', { bubbles: true })),
+    ).not.toThrow();
+    expect(document.getElementById('graphTooltip')?.style.opacity).toBe('1');
+  });
 });
 
 describe('openLinkageForBookmark toast', () => {
