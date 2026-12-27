@@ -7,8 +7,8 @@
  * switching uses the extracted mechanics in ./tabs.js; `renderAll` lives
  * in src/app/shell.js (set by src/main.js).
  *
- * The dynamic markup (empty-state span and item spans) has been moved to
- * ../components/item.js to keep components pure; this file now
+ * The dynamic markup (empty-state, loading, and item spans) has been moved
+ * to ../components/item.js to keep components pure; this file now
  * handles only DOM creation, the click flow, and delegates markup via
  * helpers from ./item.js.
  */
@@ -19,7 +19,12 @@ import { warmWordCloudWorker } from '@/analytics/wordcloud';
 import { setSearchQuery } from '@/core/state';
 import { setSearchInputValue } from '@/features/header';
 import { activateTab } from '@/components/tabs';
-import { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from '../components';
+import {
+  wordCloudEmptyStateHtml,
+  wordCloudItemClass,
+  wordCloudItemLabel,
+  wordCloudLoadingStateHtml,
+} from '../components';
 import { loadSettings, saveSettings } from './settingsStorage.js';
 import { clampSettings, modeLabelText, pendingModeLabel } from './settings.js';
 
@@ -272,8 +277,10 @@ export async function renderWordCloud() {
   if (labelEl) labelEl.textContent = pendingModeLabel(settings.weighting);
 
   // Show a loading state immediately so the UI never freezes while the
-  // worker extracts terms across thousands of bookmarks.
-  container.innerHTML = '<span class="text-slate-500 text-xs">正在分析關鍵字…</span>';
+  // worker extracts terms across thousands of bookmarks. The spinner and
+  // text are rendered synchronously, before the worker await, so there is
+  // no empty-container flash between showing the panel and the first paint.
+  container.innerHTML = wordCloudLoadingStateHtml();
 
   // Bump the generation so any in-flight older response is discarded.
   const generation = ++renderGeneration;
@@ -315,10 +322,14 @@ export async function renderWordCloud() {
   } catch (err) {
     // `wordCloudFrequenciesAsync` already falls back to sync computation,
     // so this is only for unexpected errors. Render nothing to avoid a
-    // half-updated UI; the next renderAll() will retry. Clear any pending
-    // label so "自動判斷中…" never sticks after a failure.
-    if (labelEl) labelEl.textContent = '';
+    // half-updated UI; the next renderAll() will retry. A stale failure is
+    // still logged so it stays observable, but it must not clobber a newer
+    // render's pending label, and the spinner must never be left spinning
+    // after the current render fails.
     console.error('Word cloud render failed:', err);
+    if (generation !== renderGeneration) return;
+    container.innerHTML = '';
+    if (labelEl) labelEl.textContent = '';
   }
 }
 

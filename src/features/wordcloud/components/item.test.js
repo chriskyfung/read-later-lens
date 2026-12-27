@@ -1,4 +1,9 @@
-import { wordCloudEmptyStateHtml, wordCloudItemClass, wordCloudItemLabel } from './item.js';
+import {
+  wordCloudEmptyStateHtml,
+  wordCloudItemClass,
+  wordCloudItemLabel,
+  wordCloudLoadingStateHtml,
+} from './item.js';
 import { describe, it, expect } from 'vitest';
 
 /**
@@ -23,5 +28,15 @@ describe('wordcloud item helpers', () => {
   it('renders label correctly', () => {
     const label = wordCloudItemLabel({ word: 'test', count: 5 });
     expect(label).toBe('test (5)');
+  });
+
+  describe('wordCloudLoadingStateHtml', () => {
+    it('renders the loading text, a status role, and a CSS spinner', () => {
+      const html = wordCloudLoadingStateHtml();
+      expect(html).toContain('正在分析關鍵字…');
+      expect(html).toContain('role="status"');
+      expect(html).toContain('animate-spin');
+      expect(html).toContain('aria-hidden="true"');
+    });
   });
 });

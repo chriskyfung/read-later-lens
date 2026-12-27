@@ -119,7 +119,65 @@ describe('renderWordCloud — immediate mode label', () => {
     expect(label).toBeTruthy();
     // auto → pending state shown immediately (this was the gap).
     expect(label.textContent).toBe(pendingModeLabel('auto'));
+    // Loading state is also rendered synchronously, before the worker await.
+    const loading = els.wordCloudContainer.innerHTML;
+    expect(loading).toContain('正在分析關鍵字…');
+    expect(loading).toContain('role="status"');
+    expect(loading).toContain('animate-spin');
     // The mock worker was invoked exactly once.
     expect(mockAnalytics.wordCloudFrequenciesAsync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('renderWordCloud error path', () => {
+  it('clears the loading state and label when the current render rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mockAnalytics.wordCloudFrequenciesAsync.mockRejectedValueOnce(new Error('boom'));
+
+      await renderWordCloud();
+
+      expect(els.wordCloudContainer.innerHTML).toBe('');
+      expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+      expect(els.wordCloudContainer.innerHTML).not.toContain('正在分析關鍵字…');
+      expect(els.wordCloudModeLabel.textContent).toBe('');
+      expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('logs but does not clobber a newer render when a stale render rejects', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      let rejectStale;
+      const stale = new Promise((_, reject) => {
+        rejectStale = reject;
+      });
+      const current = Promise.resolve({ items: [], mode: 'tf' });
+      mockAnalytics.wordCloudFrequenciesAsync
+        .mockImplementationOnce(() => stale)
+        .mockImplementationOnce(() => current);
+
+      // Stale render starts first (generation N+1) and is left pending.
+      renderWordCloud();
+      // Newer render starts next (generation N+2) and resolves with empty items.
+      await renderWordCloud();
+
+      rejectStale(new Error('stale boom'));
+      // Flush the stale render's catch microtask.
+      await Promise.resolve();
+
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      // The newer render's state is intact; the stale failure did not clear it.
+      expect(els.wordCloudModeLabel.textContent).toBe('');
+      expect(els.wordCloudContainer.innerHTML).toBe(
+        '<span class="text-slate-500 text-xs">尚無文字資料可分析</span>',
+      );
+      expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+      expect(els.wordCloudContainer.innerHTML).not.toContain('正在分析關鍵字…');
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });
