@@ -2,6 +2,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { wordCloudControlsHtml } from './controls.js';
+import { pendingModeLabel } from '../behavior/settings.js';
 
 describe('wordCloudControlsHtml', () => {
   it('renders the weighting select with all three options', () => {
@@ -41,14 +42,16 @@ describe('wordCloudControlsHtml', () => {
     );
   });
 
-  it('keeps label and mode label on one line and collapses an empty mode label', () => {
-    const html = wordCloudControlsHtml({ weighting: 'auto' });
-    expect(html).toContain(
-      '<label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>',
-    );
-    expect(html).toContain(
-      '<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>',
-    );
+  it('prefills the pending mode label on one line for every weighting', () => {
+    for (const weighting of ['auto', 'tf', 'tfidf']) {
+      const html = wordCloudControlsHtml({ weighting });
+      expect(html).toContain(
+        '<label class="text-slate-300 whitespace-nowrap" for="wordCloudWeighting">排序依據</label>',
+      );
+      expect(html).toContain(
+        `<span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden">${pendingModeLabel(weighting)}</span>`,
+      );
+    }
   });
 
   it('gives the weighting select a coarse-pointer touch target and focus-visible ring', () => {

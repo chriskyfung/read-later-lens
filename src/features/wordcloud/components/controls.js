@@ -1,10 +1,11 @@
 /** @fileoverview Word-cloud controls markup — presentational only.
  *
- * Renders the weighting selector and an empty mode-label span that the
- * behavior layer fills in after each render. Imported by panel.js.
+ * Renders the weighting selector and a mode-label span prefilled with the
+ * pending state so it is never empty before the behavior layer refills it.
+ * Imported by panel.js.
  */
 
-import { WEIGHTING_OPTIONS } from '../behavior/settings.js';
+import { WEIGHTING_OPTIONS, pendingModeLabel } from '../behavior/settings.js';
 
 /**
  * @param {{ weighting: 'auto'|'tf'|'tfidf' }} settings
@@ -28,6 +29,6 @@ export function wordCloudControlsHtml(settings) {
           ${options}
         </select>
       </div>
-      <span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden"></span>
+      <span id="wordCloudModeLabel" class="text-slate-400 whitespace-nowrap empty:hidden">${pendingModeLabel(settings.weighting)}</span>
     </div>`;
 }
