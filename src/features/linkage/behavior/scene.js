@@ -95,10 +95,11 @@ export function gatherTooltipRefs() {
  * creates a containing block that silently offsets `fixed` descendants.
  * Portal it to `body` so it always positions against the viewport.
  *
- * Idempotent: returns the existing tooltip if already mounted in body. If a
- * `#graphTooltip` exists elsewhere in the document (stale markup left by a
- * partial tear-down), it is moved to body rather than duplicated, so
- * `getElementById` stays unambiguous.
+ * Idempotent: returns the existing complete tooltip if already mounted in
+ * body. If a `#graphTooltip` exists elsewhere in the document (stale markup
+ * left by a partial tear-down), it is moved to body rather than duplicated;
+ * incomplete lookalikes are discarded so `getElementById` stays unambiguous
+ * and `ttTitle`/`ttDomain`/`ttTags` are never lost.
  *
  * @returns {HTMLElement|null} The tooltip element (a direct child of
  *   document.body), or null when there is no document.body.
@@ -106,13 +107,13 @@ export function gatherTooltipRefs() {
 export function ensureGraphTooltipMounted() {
   if (typeof document === 'undefined' || !document.body) return null;
 
-  const existing = document.getElementById('graphTooltip');
-  if (existing && existing.parentElement === document.body) return existing;
-
-  // Reuse the existing node when one exists anywhere in the document, then
-  // appendChild moves it to body (appendChild reparents automatically). Its
-  // children (ttTitle, ttDomain, ttTags) are left untouched — graphTooltipHtml
-  // is only parsed when we have to create the node from scratch.
+  // Reuse the first *complete* tooltip anywhere in the document. A bare
+  // lookalike (e.g. a leftover shell with no ttTitle/ttDomain/ttTags) is
+  // incomplete and would break the hover handlers below, so it is replaced.
+  const existing = [...document.querySelectorAll('#graphTooltip')].find(
+    (n) =>
+      n.querySelector('#ttTitle') && n.querySelector('#ttDomain') && n.querySelector('#ttTags'),
+  );
   let el = existing;
   if (!el) {
     const wrapper = document.createElement('div');
@@ -120,17 +121,25 @@ export function ensureGraphTooltipMounted() {
     el = wrapper.firstElementChild;
     el.id = 'graphTooltip';
   }
-  document.body.appendChild(el);
 
-  // Drop any duplicate ids so `getElementById` stays unambiguous. The first
-  // match (now the body-child) is kept; everything after it is removed.
-  const dupes = document.querySelectorAll('#graphTooltip');
-  for (let i = 1; i < dupes.length; i += 1) dupes[i].remove();
+  // appendChild reparents automatically — moving the kept node to body does
+  // not reorder it on every render unless it is already somewhere else.
+  if (el.parentElement !== document.body) {
+    document.body.appendChild(el);
+  }
+
+  // Drop any other duplicate ids by identity, never by index — we never
+  // remove the node we just committed to body.
+  document.querySelectorAll('#graphTooltip').forEach((n) => {
+    if (n !== el) n.remove();
+  });
   return el;
 }
 
-/** Hide the portal tooltip by fading its opacity to zero. */
+/** Hide the portal tooltip by fading its opacity to zero. No-op when there
+ * is no document (e.g. non-DOM stubs), so it never gates dispose() cleanup. */
 export function hideGraphTooltip() {
+  if (typeof document === 'undefined' || !document.body) return;
   const el = document.getElementById('graphTooltip');
   if (el) el.style.opacity = '0';
 }
@@ -264,17 +273,24 @@ export function createNodeLayer({
         .attr('pointer-events', 'none');
     }
 
+    /** Show the tooltip at `event`'s viewport coords, populated with `d`.
+     * Called on both mouseover and mousemove so the tooltip reopens with the
+     * hovered node's content after a click dismissed it. */
+    const showTooltip = (event, d) => {
+      // Bail if the tooltip markup isn't mounted (e.g. panel not rendered),
+      // so hovering a node can never throw on a null element.
+      if (!tooltip) return;
+      tooltip.style.opacity = '1';
+      tooltip.style.left = `${event.clientX}px`;
+      tooltip.style.top = `${event.clientY - 15}px`;
+      ttTitle.innerText = d.title;
+      ttDomain.innerText = d.domain;
+      ttTags.innerHTML = linkageTooltipTagsHtml(d.tags);
+    };
+
     node
       .on('mouseover', (event, d) => {
-        // Bail if the tooltip markup isn't mounted (e.g. panel not rendered),
-        // so hovering a node can never throw on a null element.
-        if (!tooltip) return;
-        tooltip.style.opacity = '1';
-        tooltip.style.left = `${event.clientX}px`;
-        tooltip.style.top = `${event.clientY - 15}px`;
-        ttTitle.innerText = d.title;
-        ttDomain.innerText = d.domain;
-        ttTags.innerHTML = linkageTooltipTagsHtml(d.tags);
+        showTooltip(event, d);
         if (!linkRef.current) return; // Frame A: no links drawn yet
         linkRef.current
           .style('stroke', (l) =>
@@ -283,10 +299,8 @@ export function createNodeLayer({
           .style('stroke-opacity', (l) => (l.source.id === d.id || l.target.id === d.id ? 1 : 0.2))
           .style('stroke-width', (l) => (l.source.id === d.id || l.target.id === d.id ? 3 : 1));
       })
-      .on('mousemove', (event) => {
-        if (!tooltip) return;
-        tooltip.style.left = `${event.clientX}px`;
-        tooltip.style.top = `${event.clientY - 15}px`;
+      .on('mousemove', (event, d) => {
+        showTooltip(event, d);
       })
       .on('mouseout', () => {
         if (!tooltip) return;

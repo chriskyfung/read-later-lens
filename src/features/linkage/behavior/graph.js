@@ -130,11 +130,6 @@ export class LinkageGraph {
    * down, so no stray timers or selections outlive the view.
    */
   dispose() {
-    // The tooltip is portaled to document.body, so leaving the linkage tab no
-    // longer hides it via panel visibility. Fade it out so a stale hover
-    // cannot float over the next tab.
-    hideGraphTooltip();
-
     if (this.#state.simulation) {
       this.#state.simulation.stop();
     }
@@ -142,6 +137,11 @@ export class LinkageGraph {
     clearRenderState(this.#state);
     this.#state.focusedNodeId = null;
     this.#state.pendingFocusCenter = false;
+
+    // The tooltip is portaled to document.body, so leaving the linkage tab
+    // no longer hides it via panel visibility. Fade it out last so a stale
+    // hover cannot float over the next tab.
+    hideGraphTooltip();
   }
 
   /**
@@ -181,10 +181,11 @@ export class LinkageGraph {
     if (!container) return false;
     container.innerHTML = '';
 
-    // A previous render may have left the portal tooltip visible when its
-    // nodes were removed without a mouseout (e.g. empty-state early return).
-    hideGraphTooltip();
+    // Mount/complete the portal tooltip first, then fade it out: a previous
+    // render may have left the portal tooltip visible when its nodes were
+    // removed without a mouseout (e.g. empty-state early return).
     ensureGraphTooltipMounted();
+    hideGraphTooltip();
 
     const tooltipRefs = gatherTooltipRefs();
 
