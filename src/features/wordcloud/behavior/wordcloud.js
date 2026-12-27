@@ -213,8 +213,9 @@ function renderItems(container, items) {
  *     displays the up-to-date cloud (no loading flash, no IPC).
  *   - `viewCache` re-renders previously computed filter/weighting
  *     combinations synchronously from cached items.
- *   - `renderGeneration` discards out-of-order async resolutions so a stale
- *     response can never overwrite a newer render.
+ *   - `renderGeneration` is claimed before any synchronous return path, so
+ *     fast-path and view-cache renders supersede older in-flight worker
+ *     results; a stale async resolution is then discarded.
  */
 export async function renderWordCloud() {
   const container = document.getElementById('wordCloudContainer');
@@ -227,6 +228,12 @@ export async function renderWordCloud() {
   // once per render rather than once per check.
   const filtered = getFilteredBookmarks();
   const key = corpusKey(filtered, settings.weighting);
+
+  // Claim a generation before any return path so synchronous cache /
+  // fast-path renders supersede older in-flight worker results. Claiming
+  // here (after corpus prep, before the await) means a prep failure does
+  // not orphan a spinner owned by a still-valid pending render.
+  const generation = ++renderGeneration;
 
   // Fast path: the container already shows this exact corpus + weighting.
   // `children[0]` is used instead of `firstChild` so the check also works in
@@ -280,10 +287,8 @@ export async function renderWordCloud() {
   // worker extracts terms across thousands of bookmarks. The spinner and
   // text are rendered synchronously, before the worker await, so there is
   // no empty-container flash between showing the panel and the first paint.
+  // Generation was claimed above, before any synchronous return path.
   container.innerHTML = wordCloudLoadingStateHtml();
-
-  // Bump the generation so any in-flight older response is discarded.
-  const generation = ++renderGeneration;
 
   try {
     // Off-main-thread: extraction + aggregation in the Web Worker.
