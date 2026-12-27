@@ -95,19 +95,44 @@ export function gatherTooltipRefs() {
  * creates a containing block that silently offsets `fixed` descendants.
  * Portal it to `body` so it always positions against the viewport.
  *
- * Idempotent: returns the existing tooltip if already mounted in body.
+ * Idempotent: returns the existing tooltip if already mounted in body. If a
+ * `#graphTooltip` exists elsewhere in the document (stale markup left by a
+ * partial tear-down), it is moved to body rather than duplicated, so
+ * `getElementById` stays unambiguous.
  *
- * @returns {HTMLElement} The tooltip element (a direct child of document.body).
+ * @returns {HTMLElement|null} The tooltip element (a direct child of
+ *   document.body), or null when there is no document.body.
  */
 export function ensureGraphTooltipMounted() {
-  const tooltip = document.getElementById('graphTooltip');
-  if (tooltip && tooltip.parentElement === document.body) return tooltip;
+  if (typeof document === 'undefined' || !document.body) return null;
 
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = graphTooltipHtml();
-  const el = wrapper.firstElementChild;
+  const existing = document.getElementById('graphTooltip');
+  if (existing && existing.parentElement === document.body) return existing;
+
+  // Reuse the existing node when one exists anywhere in the document, then
+  // appendChild moves it to body (appendChild reparents automatically). Its
+  // children (ttTitle, ttDomain, ttTags) are left untouched — graphTooltipHtml
+  // is only parsed when we have to create the node from scratch.
+  let el = existing;
+  if (!el) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = graphTooltipHtml();
+    el = wrapper.firstElementChild;
+    el.id = 'graphTooltip';
+  }
   document.body.appendChild(el);
+
+  // Drop any duplicate ids so `getElementById` stays unambiguous. The first
+  // match (now the body-child) is kept; everything after it is removed.
+  const dupes = document.querySelectorAll('#graphTooltip');
+  for (let i = 1; i < dupes.length; i += 1) dupes[i].remove();
   return el;
+}
+
+/** Hide the portal tooltip by fading its opacity to zero. */
+export function hideGraphTooltip() {
+  const el = document.getElementById('graphTooltip');
+  if (el) el.style.opacity = '0';
 }
 
 /**
@@ -245,6 +270,8 @@ export function createNodeLayer({
         // so hovering a node can never throw on a null element.
         if (!tooltip) return;
         tooltip.style.opacity = '1';
+        tooltip.style.left = `${event.clientX}px`;
+        tooltip.style.top = `${event.clientY - 15}px`;
         ttTitle.innerText = d.title;
         ttDomain.innerText = d.domain;
         ttTags.innerHTML = linkageTooltipTagsHtml(d.tags);
@@ -271,6 +298,7 @@ export function createNodeLayer({
           .style('stroke-width', (l) => linkStrokeWidth(l.value, maxLinkStroke));
       })
       .on('click', (event, d) => {
+        hideGraphTooltip();
         openReaderModal(d.id);
       });
   };

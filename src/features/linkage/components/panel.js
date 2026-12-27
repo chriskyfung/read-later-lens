@@ -1,10 +1,12 @@
 /**
  * @fileoverview Concept-linkage graph panel — presentational markup only.
  *
- * The core markup structure (zoom controls, D3 tooltip, tab-panel wrapper)
- * is preserved from the monolith; Tailwind classes and DOM hooks match the
- * original byte-for-byte. Graph rendering + zoom state live in ../behavior/;
- * the zoom buttons are wired by src/features/workspace/.
+ * The core markup structure (zoom controls, tab-panel wrapper) is preserved
+ * from the monolith; Tailwind classes and DOM hooks match the original
+ * byte-for-byte. The D3 tooltip is no longer rendered here — it is portaled
+ * to document.body by ensureGraphTooltipMounted() so its fixed positioning
+ * always resolves against the viewport. Graph rendering + zoom state live in
+ * ../behavior/; the zoom buttons are wired by src/features/workspace/.
  */
 
 /** @returns {string} The linkage panel markup. */

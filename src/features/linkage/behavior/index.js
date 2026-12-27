@@ -24,7 +24,13 @@ export {
   nodeLabelOffsetX,
   truncateNodeLabel,
 } from './nodes.js';
-export { afterPaint, gatherTooltipRefs, createScene, createNodeLayer } from './scene.js';
+export {
+  afterPaint,
+  gatherTooltipRefs,
+  createScene,
+  createNodeLayer,
+  ensureGraphTooltipMounted,
+} from './scene.js';
 export { LINKAGE_LIMIT } from '@/analytics';
 export {
   LINK_STROKE_MIN,

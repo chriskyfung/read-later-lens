@@ -31,6 +31,7 @@ export {
   afterPaint,
   createNodeLayer,
   createScene,
+  ensureGraphTooltipMounted,
   gatherTooltipRefs,
   LINK_STROKE_MIN,
   LINK_STROKE_MAX,
