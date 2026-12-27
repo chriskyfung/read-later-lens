@@ -164,6 +164,26 @@ describe('renderWordCloud', () => {
     expect(label).toBeTruthy();
     expect(label.textContent).toBe('依出現次數排序');
   });
+
+  it('does not leave a loading spinner after the worker resolves', async () => {
+    setBookmarks([
+      {
+        id: '1',
+        title: 'apple pie',
+        url: 'https://a.com/x',
+        article_preview: 'pie text',
+        content: '',
+        instapaper_url: 'https://www.instapaper.com/read/1',
+        detected_language: 'en',
+        tags: [],
+        source_file_id: 'f1',
+        source_file_name: 'a.csv',
+      },
+    ]);
+    await renderWordCloud();
+    expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+    expect(els.wordCloudContainer.innerHTML).not.toContain('正在分析關鍵字…');
+  });
 });
 
 // The lazy engine-load tests were removed: engine loading now happens inside
