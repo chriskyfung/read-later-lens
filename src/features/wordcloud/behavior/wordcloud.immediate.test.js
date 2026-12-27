@@ -183,6 +183,9 @@ describe('renderWordCloud error path', () => {
 });
 
 describe('renderWordCloud generation supersede', () => {
+  // `corpusKey` is identity-serial based, so the same bookmark object
+  // references reuse the cached view; factories here would silently break
+  // the cache-hit setup.
   const apple = {
     id: 'gen-apple',
     title: 'apple pie',
@@ -212,7 +215,7 @@ describe('renderWordCloud generation supersede', () => {
     // Render A first, resolving normally so it populates the view cache.
     setBookmarks([apple]);
     mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() =>
-      Promise.resolve({ items: [{ word: 'apple', count: 3 }], mode: 'tf' }),
+      Promise.resolve({ items: [{ word: 'apple', count: 3, sizeRatio: 1 }], mode: 'tf' }),
     );
     await renderWordCloud();
     expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
@@ -224,14 +227,13 @@ describe('renderWordCloud generation supersede', () => {
       resolveB = resolve;
     });
     mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() => deferredB);
-    renderWordCloud();
+    const staleRenderB = renderWordCloud();
     expect(els.wordCloudModeLabel.textContent).toBe('自動判斷中…');
     expect(els.wordCloudContainer.innerHTML).toContain('animate-spin');
     // Simulate real DOM: assigning innerHTML replaces the container's children.
     els.wordCloudContainer.children.length = 0;
 
-    // Render A again: fast-path now fails (children replaced), view-cache hit,
-    // synchronous, no generation bump.
+    // Render A again: view-cache hit renders synchronously and supersedes B.
     created.length = 0;
     setBookmarks([apple]);
     await renderWordCloud();
@@ -239,15 +241,13 @@ describe('renderWordCloud generation supersede', () => {
     expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
 
     // Resolve the stale B render — must be discarded.
-    resolveB({ items: [{ word: 'orange', count: 5 }], mode: 'tfidf' });
-    await Promise.resolve();
+    resolveB({ items: [{ word: 'orange', count: 5, sizeRatio: 1 }], mode: 'tfidf' });
+    await staleRenderB;
 
     expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
     expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
-    // No orange item rendered by the stale render.
-    for (const span of created) {
-      expect(span.innerText).not.toBe('orange (5)');
-    }
+    // A's item is intact; the stale render appended nothing.
+    expect(created.map((s) => s.innerText)).toEqual(['apple (3)']);
   });
 
   it('logs but does not clobber a newer cache-hit render when a stale render rejects', async () => {
@@ -255,7 +255,7 @@ describe('renderWordCloud generation supersede', () => {
     try {
       setBookmarks([apple]);
       mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() =>
-        Promise.resolve({ items: [{ word: 'apple', count: 3 }], mode: 'tf' }),
+        Promise.resolve({ items: [{ word: 'apple', count: 3, sizeRatio: 1 }], mode: 'tf' }),
       );
       await renderWordCloud();
       expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
@@ -266,7 +266,7 @@ describe('renderWordCloud generation supersede', () => {
         rejectB = reject;
       });
       mockAnalytics.wordCloudFrequenciesAsync.mockImplementationOnce(() => deferredB);
-      renderWordCloud();
+      const staleRenderB = renderWordCloud();
       expect(els.wordCloudContainer.innerHTML).toContain('animate-spin');
       // Simulate real DOM: assigning innerHTML replaces the container's children.
       els.wordCloudContainer.children.length = 0;
@@ -277,12 +277,13 @@ describe('renderWordCloud generation supersede', () => {
       expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
 
       rejectB(new Error('stale boom'));
-      await Promise.resolve();
+      await staleRenderB;
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       // Newer cache-hit state intact.
       expect(els.wordCloudModeLabel.textContent).toBe('依出現次數排序');
       expect(els.wordCloudContainer.innerHTML).not.toContain('animate-spin');
+      expect(created.map((s) => s.innerText)).toEqual(['apple (3)']);
     } finally {
       errorSpy.mockRestore();
     }
