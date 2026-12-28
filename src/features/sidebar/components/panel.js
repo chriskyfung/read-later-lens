@@ -2,9 +2,11 @@
  * @fileoverview Left sidebar — presentational markup only.
  *
  * The core markup structure (sidebar wrapper, section modules, folder rows,
- * trash rows, storage usage, tag cloud) is preserved from the monolith;
- * Tailwind classes and DOM hooks match the original byte-for-byte. The markup
- * is split into single-concern section modules under ./sections/;
+ * trash rows, storage usage, tag cloud) is preserved from the monolith; Tailwind
+ * classes match the original except bottom clearance, which this slice
+ * intentionally moves from scroller padding into the storage section, and DOM
+ * hooks match byte-for-byte. The markup is split into single-concern section
+ * modules under ./sections/;
  * sidebarHtml() composes them in the monolith DOM order. mountSidebar()
  * inserts the sidebar as the FIRST child of the #appBody wrapper
  * (insertAdjacentHTML "afterbegin"), preserving the monolith DOM
@@ -42,7 +44,7 @@ export function sidebarHtml() {
       id="${SIDEBAR_IDS.sidebar}"
       aria-label="篩選與來源"
       class="fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] bg-slate-800 border-r border-slate-700/80
-             flex flex-col shrink-0 overflow-y-auto overscroll-contain p-4 gap-6 shadow-2xl
+             flex flex-col shrink-0 overflow-y-auto overscroll-contain px-4 pt-4 gap-6 shadow-2xl
              invisible -translate-x-full transition-[transform,visibility] duration-200 ease-out
              motion-reduce:transition-none
              lg:static lg:inset-auto lg:z-auto lg:max-w-none lg:bg-slate-800/50 lg:shadow-none

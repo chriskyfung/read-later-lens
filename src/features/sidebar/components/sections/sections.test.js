@@ -57,6 +57,17 @@ describe('sidebar section helpers', () => {
     const html = sidebarStorageSectionHtml();
     expect(html).toContain('id="storageUsageText"');
     expect(html).toContain('id="storageProgressBar"');
+    expect(html).toContain('pb-[max(1rem,env(safe-area-inset-bottom))]');
+  });
+
+  it('keeps scroll-end clearance on the storage section inside the composed sidebar', () => {
+    const html = sidebarHtml();
+    const clearance = 'pb-[max(1rem,env(safe-area-inset-bottom))]';
+    // Declared exactly once, owned by storage before </aside>.
+    expect(html.split(clearance)).toHaveLength(2);
+    const [before, after] = html.split(clearance);
+    expect(before).toContain('<div class="pt-4 border-t border-slate-700/60 mt-auto ');
+    expect(after).toContain('</aside>');
   });
 
   it('composes the sections in the monolith DOM order', () => {

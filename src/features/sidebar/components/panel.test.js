@@ -45,7 +45,7 @@ describe('mountSidebar — markup parity', () => {
     expect(html()).toContain('fixed inset-y-0 left-0 z-40');
     expect(html()).toContain('invisible -translate-x-full');
     expect(html()).toContain('transition-[transform,visibility] duration-200 ease-out');
-    expect(html()).toContain('overscroll-contain p-4 gap-6 shadow-2xl');
+    expect(html()).toContain('overscroll-contain px-4 pt-4 gap-6 shadow-2xl');
     // lg: restores the static translucent monolith sidebar.
     expect(html()).toContain('lg:static lg:inset-auto lg:z-auto lg:max-w-none');
     expect(html()).toContain('lg:bg-slate-800/50 lg:shadow-none');
