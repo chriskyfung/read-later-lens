@@ -30,6 +30,8 @@ describe('bookmarkCardClass', () => {
     const cls = bookmarkCardClass(false);
     expect(cls).toContain('cursor-pointer');
     expect(cls).toContain('focus-visible:ring-2 focus-visible:ring-indigo-500');
+    expect(cls).toContain('focus-visible:outline-hidden');
+    expect(cls).not.toContain('focus:outline-hidden');
   });
 });
 
