@@ -100,6 +100,9 @@ describe('settings popover', () => {
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(onApply.mock.calls[0][0]).toMatchObject({ maxNodes: 50 });
     expect(isPopoverOpen()).toBe(false);
+    expect(document.getElementById('linkageSettingsBtn').getAttribute('aria-expanded')).toBe(
+      'false',
+    );
   });
 
   it('applies weighting from the popover form', () => {

@@ -162,4 +162,28 @@ describe('popover aria-expanded sync', () => {
     expect(openPopover({ anchor, content: 'x' })).toBe(false);
     expect(anchor.getAttribute('aria-expanded')).toBeNull();
   });
+
+  it('toggles aria-expanded via togglePopover', () => {
+    const anchor = anchorButton();
+    expect(togglePopover({ anchor, content: 'x' })).toBe(true);
+    expect(anchor.getAttribute('aria-expanded')).toBe('true');
+    expect(togglePopover({ anchor })).toBe(false);
+    expect(anchor.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('does not leave a stale expanded anchor when the shell is hidden externally', () => {
+    const first = anchorButton('first');
+    const second = anchorButton('second');
+
+    openPopover({ anchor: first, content: 'a' });
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+
+    // External caller hides the shell while it is still open.
+    document.getElementById('rllPopover').classList.add('hidden');
+
+    openPopover({ anchor: second, content: 'b' });
+    expect(isPopoverOpen()).toBe(true);
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+  });
 });
