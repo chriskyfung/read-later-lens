@@ -232,6 +232,9 @@ describe('panelLinkage — markup parity', () => {
     expect(html()).toContain('id="zoomOutBtn" type="button" aria-label="縮小"');
     expect(html()).toContain('id="fitAllNodesBtn" type="button" aria-label="顯示全部節點"');
     expect(html()).toContain('id="linkageSettingsBtn" type="button" aria-label="關聯圖設定"');
+    expect(html()).toContain('aria-haspopup="dialog"');
+    expect(html()).toContain('aria-expanded="false"');
+    expect(html()).toContain('aria-controls="rllPopover"');
     expect(html()).toContain('id="resetGraphBtn" type="button"');
     expect(html()).toContain(
       'inline-flex items-center justify-center bg-slate-700 hover:bg-slate-600 text-slate-200 p-1.5 rounded-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 pointer-coarse:min-w-11"',

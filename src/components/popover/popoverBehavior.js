@@ -55,6 +55,11 @@ export function closePopover() {
   const el = popover();
   if (!el || el.classList.contains('hidden')) return;
   el.classList.add('hidden');
+  // Reflect the closed state on the trigger so screen readers announce it as
+  // collapsed once the popover (dialog) is dismissed by any path.
+  if (anchorEl) {
+    anchorEl.setAttribute('aria-expanded', 'false');
+  }
   // Release dismissal listeners while the popover is closed.
   if (dismissDisposer) {
     dismissDisposer();
@@ -99,6 +104,11 @@ export function openPopover({ anchor, content = '', title = '', align = 'start' 
   dismissDisposer = dismissOnOutsideAndEscape({ panel: popover, anchor, onDismiss: closePopover });
 
   anchorEl = anchor;
+  // Reflect the open state on the trigger so screen readers announce it as
+  // expanded once the popover (dialog) is shown.
+  if (anchorEl) {
+    anchorEl.setAttribute('aria-expanded', 'true');
+  }
   if (typeof titleNode?.focus === 'function') {
     titleNode.focus();
   } else if (typeof el.focus === 'function') {

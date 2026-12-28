@@ -115,3 +115,51 @@ describe('positioning guard', () => {
     expect(isPopoverOpen()).toBe(true);
   });
 });
+
+describe('popover aria-expanded sync', () => {
+  it('sets aria-expanded="true" on the anchor when opened and "false" when closed', () => {
+    const anchor = anchorButton();
+    expect(anchor.getAttribute('aria-expanded')).toBeNull();
+
+    openPopover({ anchor, content: 'x' });
+    expect(isPopoverOpen()).toBe(true);
+    expect(anchor.getAttribute('aria-expanded')).toBe('true');
+
+    closePopover();
+    expect(isPopoverOpen()).toBe(false);
+    expect(anchor.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('toggles aria-expanded across repeated open/close cycles', () => {
+    const anchor = anchorButton();
+    expect(openPopover({ anchor, content: 'x' })).toBe(true);
+    expect(anchor.getAttribute('aria-expanded')).toBe('true');
+
+    closePopover();
+    expect(anchor.getAttribute('aria-expanded')).toBe('false');
+
+    openPopover({ anchor, content: 'x' });
+    expect(anchor.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('clears aria-expanded on the previous anchor when switching anchors', () => {
+    const first = anchorButton('first');
+    const second = anchorButton('second');
+
+    openPopover({ anchor: first, content: 'a' });
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+
+    openPopover({ anchor: second, content: 'b' });
+    expect(isPopoverOpen()).toBe(true);
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('does not touch attributes when open is a no-op (shell missing)', () => {
+    const el = document.getElementById('rllPopover');
+    el.remove();
+    const anchor = anchorButton('orphan');
+    expect(openPopover({ anchor, content: 'x' })).toBe(false);
+    expect(anchor.getAttribute('aria-expanded')).toBeNull();
+  });
+});
