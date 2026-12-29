@@ -34,8 +34,8 @@ export function headerHtml() {
 ${headerBrandingHtml()}
     </div>
 
-    <div class="order-last basis-full min-w-0 flex items-center gap-2
-                lg:order-none lg:basis-auto lg:flex-1 lg:max-w-xl lg:mx-8">
+    <div class="order-last basis-full min-w-50 flex justify-center items-center gap-2
+                lg:order-0 lg:basis-auto lg:flex-1 lg:max-w-xl lg:mx-8">
 ${headerSearchBarHtml()}
     </div>
 

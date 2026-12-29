@@ -46,6 +46,8 @@ describe('mountHeader — markup parity', () => {
     expect(html()).toContain('id="searchHelpBtn"');
     expect(html()).toContain('data-lucide="circle-question-mark"');
     expect(html()).toContain('data-lucide="search"'); // search svg
+    // Inner bar caps at xl so the wrapper's justify-center can center it.
+    expect(html()).toContain('class="relative w-full max-w-xl"');
   });
 
   it('adds the quick-reset button with room reserved in the input', () => {
@@ -123,9 +125,10 @@ describe('mountHeader — markup parity', () => {
   it('wraps into two rows below lg and restores the single row at lg', () => {
     expect(html()).toContain('flex flex-wrap items-center justify-between gap-x-3 gap-y-2');
     expect(html()).toContain('px-4 py-2.5');
-    // Search: full-width second row below lg; original flex row at lg.
-    expect(html()).toContain('order-last basis-full min-w-0');
-    expect(html()).toContain('lg:order-none lg:basis-auto lg:flex-1 lg:max-w-xl lg:mx-8');
+    // Search: full-width second row below lg, floored at 200px, centered via
+    // justify-center (inner bar caps at xl); original flex row at lg.
+    expect(html()).toContain('order-last basis-full min-w-50 flex justify-center');
+    expect(html()).toContain('lg:order-0 lg:basis-auto lg:flex-1 lg:max-w-xl lg:mx-8');
     // Actions row wraps below sm.
     expect(html()).toContain('gap-1.5 sm:gap-2');
     // Desktop restoration: original px-6/py-3 single row.
