@@ -1,40 +1,22 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { mountWorkspace, workspaceHtml, WORKSPACE_IDS } from './index.js';
+// @vitest-environment jsdom
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { mountWorkspace, WORKSPACE_IDS } from './index.js';
 import * as workspace from './index.js';
 
-// ---- DOM stubs -----------------------------------------------------------
 // mountWorkspace appends the composed <main> to #appBody via
 // insertAdjacentHTML with position 'beforeend' (main must follow the sidebar).
-const captured = [];
-
-beforeAll(() => {
-  globalThis.window = globalThis.window || {};
-  globalThis.document = {
-    getElementById: (id) => {
-      if (id === 'appBody') {
-        return {
-          insertAdjacentHTML: (position, html) => {
-            captured.push({ position, html });
-          },
-        };
-      }
-      return null;
-    },
-    createElement: () => ({ innerHTML: '', className: '' }),
-  };
-});
-
 beforeEach(() => {
-  captured.length = 0;
+  document.body.innerHTML = '<div id="appBody"><div id="sentinel"></div></div>';
   mountWorkspace();
 });
 
-const html = () => workspaceHtml();
+const html = () => document.getElementById('appWorkspace').outerHTML;
 
 describe('mountWorkspace — composition', () => {
   it('mounts once into #appBody with beforeend (after the sidebar)', () => {
-    expect(captured).toHaveLength(1);
-    expect(captured[0].position).toBe('beforeend');
+    const appBody = document.getElementById('appBody');
+    expect([...appBody.children].map((el) => el.id)).toEqual(['sentinel', 'appWorkspace']);
   });
 
   it('composes control bar → viewport → panels 1-4 inside <main>', () => {
@@ -81,16 +63,13 @@ describe('WORKSPACE_IDS — markup parity', () => {
 describe('mountWorkspace — missing #appBody', () => {
   it('warns and skips mounting instead of throwing', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const original = globalThis.document.getElementById;
-    globalThis.document.getElementById = (id) => (id === 'appBody' ? null : original(id));
 
     try {
-      captured.length = 0;
+      document.body.innerHTML = '';
       expect(() => mountWorkspace()).not.toThrow();
-      expect(captured).toHaveLength(0);
+      expect(document.getElementById('appWorkspace')).toBeNull();
       expect(warn).toHaveBeenCalled();
     } finally {
-      globalThis.document.getElementById = original;
       warn.mockRestore();
     }
   });
