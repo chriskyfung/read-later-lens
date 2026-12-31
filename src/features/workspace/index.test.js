@@ -45,7 +45,11 @@ const root = () => mustById(WORKSPACE_IDS.WORKSPACE);
 // control bar = first div child of <main>; intro card = panel's first
 // element child; its text wrapper = the card's first element child.
 const controlBarEl = () => root().querySelector(':scope > div');
-const tabStripEl = () => mustById('filteredCount').closest('div');
+const tabStripEl = () => {
+  const bookmarksTab = tabs().find((t) => t.dataset.tab === 'bookmarks');
+  expect(bookmarksTab).not.toBeNull();
+  return bookmarksTab.parentElement;
+};
 const rightControlsEl = () => tabStripEl().nextElementSibling;
 const tabs = () => [...root().querySelectorAll('[data-tab]')];
 
@@ -67,7 +71,8 @@ describe('mountWorkspace — composition', () => {
     expectClasses(main, ['flex-1', 'flex', 'flex-col', 'min-w-0', 'overflow-hidden']);
 
     // <main> children: control bar, then the scrolling viewport.
-    expect(main.firstElementChild).toBe(controlBarEl());
+    const controlBar = controlBarEl();
+    expect(main.firstElementChild).toBe(controlBar);
     expect(main.lastElementChild.id).toBe(WORKSPACE_IDS.CONTENT_VIEWPORT);
 
     const viewport = mustById(WORKSPACE_IDS.CONTENT_VIEWPORT);
@@ -190,8 +195,8 @@ describe('controlBar — markup parity', () => {
   it('keeps the batch action bar (hidden at start)', () => {
     const bar = mustById(WORKSPACE_IDS.BATCH_ACTION_BAR);
     expect(bar.classList.contains('hidden')).toBe(true);
-    expect(mustById(WORKSPACE_IDS.BATCH_DELETE_BTN)).not.toBeNull();
-    expect(mustById(WORKSPACE_IDS.BATCH_CANCEL_BTN)).not.toBeNull();
+    mustById(WORKSPACE_IDS.BATCH_DELETE_BTN);
+    mustById(WORKSPACE_IDS.BATCH_CANCEL_BTN);
     expect(textOf(mustById(WORKSPACE_IDS.SELECTED_COUNT).parentElement)).toBe('已選擇 0 項');
     expect(textOf(mustById(WORKSPACE_IDS.BATCH_DELETE_BTN))).toBe('批量刪除');
   });
