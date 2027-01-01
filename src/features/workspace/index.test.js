@@ -288,10 +288,20 @@ describe('panelLinkage — markup parity', () => {
       { id: 'zoomInBtn', label: '放大', icon: 'zoom-in', minW: true },
       { id: 'zoomOutBtn', label: '縮小', icon: 'zoom-out', minW: true },
       { id: 'fitAllNodesBtn', label: '顯示全部節點', icon: 'maximize', minW: true },
-      { id: 'linkageSettingsBtn', label: '關聯圖設定', icon: 'sliders-horizontal', minW: true },
+      {
+        id: 'linkageSettingsBtn',
+        label: '關聯圖設定',
+        icon: 'sliders-horizontal',
+        minW: true,
+        aria: {
+          'aria-haspopup': 'dialog',
+          'aria-expanded': 'false',
+          'aria-controls': 'rllPopover',
+        },
+      },
       { id: 'resetGraphBtn', label: null, icon: null, minW: false, text: '重置視圖' },
     ];
-    for (const { id, label, icon, minW, text: buttonText } of toolbarButtons) {
+    for (const { id, label, icon, minW, text: buttonText, aria = {} } of toolbarButtons) {
       const btn = mustById(id);
       expect(btn.getAttribute('type'), id).toBe('button');
       if (label !== null) {
@@ -305,6 +315,10 @@ describe('panelLinkage — markup parity', () => {
         'focus-visible:ring-2',
         ...(minW ? ['pointer-coarse:min-w-11'] : []),
       ]);
+      // Static ARIA contract for the dialog trigger (added by #200).
+      for (const [attr, value] of Object.entries(aria)) {
+        expect(btn.getAttribute(attr), `${id}.${attr}`).toBe(value);
+      }
     }
 
     // Canvas sizing is presentation; only its mount point is contracted.
