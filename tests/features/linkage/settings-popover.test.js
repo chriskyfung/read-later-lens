@@ -100,6 +100,9 @@ describe('settings popover', () => {
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(onApply.mock.calls[0][0]).toMatchObject({ maxNodes: 50 });
     expect(isPopoverOpen()).toBe(false);
+    expect(document.getElementById('linkageSettingsBtn').getAttribute('aria-expanded')).toBe(
+      'false',
+    );
   });
 
   it('applies weighting from the popover form', () => {
@@ -166,5 +169,69 @@ describe('settings popover', () => {
     } finally {
       window.innerWidth = origWidth;
     }
+  });
+
+  it('declares the settings button as a dialog trigger', () => {
+    const btn = document.getElementById('linkageSettingsBtn');
+    expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(btn.getAttribute('aria-controls')).toBe('rllPopover');
+  });
+
+  it('sets aria-expanded="true" when opened and "false" when re-clicked closed', () => {
+    initLinkageSettingsController({
+      getSettings: () => defaults,
+      onApply: vi.fn(),
+    });
+    const btn = document.getElementById('linkageSettingsBtn');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+
+    click('linkageSettingsBtn');
+    expect(isPopoverOpen()).toBe(true);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+
+    click('linkageSettingsBtn');
+    expect(isPopoverOpen()).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('sets aria-expanded="false" when the popover closes on Apply', () => {
+    const onApply = vi.fn();
+    initLinkageSettingsController({ getSettings: () => defaults, onApply });
+    const btn = document.getElementById('linkageSettingsBtn');
+    click('linkageSettingsBtn');
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+
+    click('applyLinkageSettingsBtn');
+    expect(isPopoverOpen()).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('sets aria-expanded="false" when the popover closes on Escape', () => {
+    initLinkageSettingsController({
+      getSettings: () => defaults,
+      onApply: vi.fn(),
+    });
+    const btn = document.getElementById('linkageSettingsBtn');
+    click('linkageSettingsBtn');
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+
+    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(isPopoverOpen()).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('sets aria-expanded="false" when the popover closes on outside click', () => {
+    initLinkageSettingsController({
+      getSettings: () => defaults,
+      onApply: vi.fn(),
+    });
+    const btn = document.getElementById('linkageSettingsBtn');
+    click('linkageSettingsBtn');
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+
+    document.body.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    expect(isPopoverOpen()).toBe(false);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
   });
 });
