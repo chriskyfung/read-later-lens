@@ -82,6 +82,8 @@ describe('sidebar folder helpers', () => {
     expect(html).toContain('text-left');
     expect(html).toContain('min-w-0');
     expect(html).toContain('focus-visible:ring-2 focus-visible:ring-indigo-500');
+    expect(html).toContain('focus-visible:outline-hidden');
+    expect(html).not.toContain('focus:outline-hidden');
     expect(html).not.toContain('aria-current');
     // Keyboard users on fine pointers can reach the delete control once the row
     // has focus; the count hides for visual parity on focus-within.

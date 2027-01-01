@@ -84,7 +84,8 @@ export function sidebarFolderBadgeColorClass(type) {
  */
 export function sidebarFolderItemHtml({ file, count, isActive = false }) {
   const typeBadgeColor = sidebarFolderBadgeColorClass(file.type);
-  const focusRing = 'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500';
+  const focusRing =
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500';
   return `
         <button type="button"
           class="folder-row-primary flex min-w-0 flex-1 items-center gap-2 text-left rounded-md ${focusRing}"
